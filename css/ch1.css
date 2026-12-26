@@ -1,16 +1,17 @@
 .ch1 .stage { background: #fff; color: #0d1626; }
 .portrait {
   /* --u is one pixel of the original photo on screen; both layers are placed with it, so they line up */
-  --u: min(74lvh / 532, 88vw / 340); --wide: max(1300 * var(--u), 104vw); --tuck: .64em;
+  --u: min(74lvh / 532, 88vw / 340); --wide: max(1300 * var(--u), 104vw);
   position: absolute; inset: 0; overflow: hidden;
   background: linear-gradient(#3f79c4, #4b91e9 38%, #78c1ff 57%, #c3d5de 68%, #fff 92%);
 }
 html:not(.js) .portrait { position: relative; height: 100vh; }
 .portrait-back { position: absolute; left: calc(50% - var(--wide) * .5015); bottom: calc(-14 * var(--u)); width: var(--wide); height: auto; max-width: none; }
 .portrait-title {
-  position: absolute; left: 50%; top: calc(100lvh - 518 * var(--u) - var(--tuck)); transform: translateX(-50%); white-space: nowrap;
-  font-weight: 900; font-size: min(24vw, 46lvh); line-height: 1.1; letter-spacing: -.05em; color: #f5faff;
+  position: absolute; left: 50%; bottom: calc(518 * var(--u) - var(--tuck)); /* it stands on the hood and goes a little behind it */ transform: translateX(-50%); white-space: nowrap;
+  --tuck: .27em; font-weight: 900; font-size: min(11.6vw, 27lvh, (100vw - 2 * var(--side)) / 7.7); line-height: 1; letter-spacing: .012em; color: #fff; filter: url(#cloud); /* js/portrait.js draws a better cloud where it can */
 }
+.portrait-title span { display: inline-block; }
 .portrait-front { position: absolute; left: calc(50% - 176 * var(--u)); bottom: calc(-14 * var(--u)); width: calc(378 * var(--u)); height: auto; max-width: none; }
 .portrait::after { content: ""; position: absolute; inset: auto 0 0; height: 22%; background: linear-gradient(rgb(255 255 255 / 0), #fff 88%); } /* the shader draws its own */
 .portrait-gl { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
@@ -18,13 +19,17 @@ html:not(.js) .portrait { position: relative; height: 100vh; }
 .is-gl > :not(canvas) { opacity: 0; }
 .is-gl::after { display: none; }
 
-.ch1-words { pointer-events: none; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 14px; opacity: calc(1 - var(--p, 0) * 2.2); }
+.ch1-words { --pad: var(--side); pointer-events: none; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 14px; opacity: calc(1 - var(--p, 0) * 2.2); }
 .ch1-words p { font-weight: 700; font-size: clamp(21px, 2vw, 30px); line-height: 1.22; letter-spacing: -.02em; }
 .ch1-tilt { --r: 22px; --frost: 10px; --sat: 1; --lift: 1; --ink: currentcolor; --pane: rgb(255 255 255 / .18); --top: rgb(255 255 255 / .34); pointer-events: auto; height: 44px; padding: 0 18px; font-weight: 600; font-size: 16px; letter-spacing: -.01em; }
 .ch1-tilt[hidden] { display: none; }
 .is-lens { cursor: pointer; }
 @media (max-aspect-ratio: 1/1) {
-  .portrait { --tuck: .75em; }
-  .ch1-words { justify-content: flex-start; color: #fff; }
+  .portrait-title { font-size: min(18.6vw, 10.5lvh, (100lvh - 518 * var(--u) - 74px) / 1.75); line-height: .96; text-align: center; }
+  .portrait-title span { display: block; width: fit-content; margin: auto; }
+  .portrait-title { filter: url(#cloud-small); }
+  .ch1-words { flex-flow: row wrap; align-items: center; align-content: flex-start; justify-content: space-between; gap: 10px 14px; color: #fff; }
 }
 @media (min-width: 900px) { .js .ch1-words { padding-bottom: calc(var(--safe-b) + 24px); } }
+@media (max-width: 385px) { .ch1-words { column-gap: 8px; } .ch1-words p { font-size: 16px; } .ch1-tilt { padding: 0 12px; font-size: 14px; } }
+.is-gl .portrait-title { filter: none; }

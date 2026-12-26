@@ -12,9 +12,6 @@ export function el(tag, props = {}, ...kids) {
   return n;
 }
 
-/** Russian lines should not end with a preposition: short words are glued to the next one. */
-export const glue = s => s.split(' ').reduce((a, w) => a + (/(^|\s)([а-яё]{1,2}|над|под|без|для|при)$/i.test(a) ? '\u00a0' : ' ') + w);
-
 /** rAF loop that can be started and stopped; dt is in seconds. */
 export function loop(fn, fps = 0) {
   let id = 0, last = 0;

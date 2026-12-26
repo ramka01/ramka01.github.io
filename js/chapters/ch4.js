@@ -1,5 +1,5 @@
 import { $, el, gl, loop, still, lerp, clamp, HORIZON } from '../util.js';
-import { links } from '../content.js';
+import { links, outro } from '../content.js';
 import { margins } from '../doodle.js';
 
 const FRAG = `precision highp float;
@@ -34,7 +34,41 @@ void main(){
   gl_FragColor=vec4(c,1.);
 }`;
 
-export function ch4(section, { go }) {
+/** The photos beside the last words. wave: the drawing that keeps them company on the water. */
+function gallery(room, wave) {
+  const list = el('ul', {}), veil = el('button', { type: 'button', className: 'outro-shut' }), box = el('dialog', { className: 'outro-big' }, veil);
+  veil.setAttribute('aria-label', 'Закрыть фото');
+  let from = null, asked = false;
+  const spring = () => ({ duration: 520, easing: getComputedStyle(room).getPropertyValue('--soft') });
+  const path = img => { // from the place on the wall to the middle of the screen
+    const a = from.getBoundingClientRect(), b = img.getBoundingClientRect();
+    return `translate(${a.left + a.width / 2 - b.left - b.width / 2}px, ${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${from.offsetWidth / b.width})`;
+  };
+  function open(card, src, alt) {
+    const img = el('img', { src, alt });
+    from = card;
+    veil.replaceChildren(img);
+    box.showModal();
+    if (!still.matches) img.decode().then(() => box.open && img.animate([{ transform: path(img) }, { transform: 'none' }], spring()), () => {});
+  }
+  box.addEventListener('click', () => box.close());
+
+  outro.slice(0, 5).forEach((o, i) => {
+    const img = el('img', { alt: o.alt, draggable: false }), card = el('button', { type: 'button' }, img), li = el('li', { className: `o${i + 1}` }, card);
+    img.addEventListener('error', () => { li.remove(); if (!list.children.length) room.remove(); }); // a missing file leaves no empty frame
+    card.addEventListener('click', () => open(card, o.src, o.alt));
+    list.append(li);
+  });
+  if (!outro.length) { room.remove(); return { load() {}, close() {} }; }
+  if (wave) list.append(el('li', { className: 'outro-wave', ariaHidden: 'true' }, wave));
+  room.append(list, box);
+  return {
+    load() { if (!asked) { asked = true; list.querySelectorAll('img').forEach((img, i) => { img.src = outro[i].src; }); } },
+    close() { if (box.open) box.close(); },
+  };
+}
+
+export function ch4(section, { glide }) {
   const stage = $('.stage', section), canvas = $('.ch4-water', section);
   let g = null, light = 0, lightTo = 0, sun = null;
 
@@ -44,11 +78,13 @@ export function ch4(section, { go }) {
     const li = el('li', { className: l.link ? '' : 'is-plain' }, l.before);
     if (l.link) {
       const a = el('a', { href: l.href ?? '#gory', textContent: l.link });
-      if (l.href) { a.target = '_blank'; a.rel = 'me noopener'; } else a.addEventListener('click', e => { e.preventDefault(); go(l.chapter); });
+      if (l.href) { a.target = '_blank'; a.rel = 'me noopener'; } else a.addEventListener('click', e => { e.preventDefault(); glide(l.chapter); });
       li.append(a, l.after ?? '');
     }
     return li;
   }));
+
+  const shelf = gallery($('.outro', section), $('.doodle.d6', section));
 
   const size = () => { const k = Math.min(1, 1100 / Math.max(stage.offsetWidth, stage.offsetHeight)); g.size(Math.round(stage.offsetWidth * k), Math.round(stage.offsetHeight * k)); g.u('uRes', canvas.width, canvas.height); g.u('uH', HORIZON); };
   // while the orange sun of the last chapter sets (or rises), the water answers it
@@ -66,6 +102,7 @@ export function ch4(section, { go }) {
   }, 30);
 
   function preload() {
+    shelf.load();
     if (g !== null) return;
     try { g = gl(canvas, FRAG) || false; } catch { g = false; }
     if (!g) return canvas.remove();
@@ -78,7 +115,7 @@ export function ch4(section, { go }) {
     section, stage, preload,
     enter(kind) { preload(); sun = kind === 'sunset' && !still.matches ? { t0: performance.now() } : null; if (g && !still.matches) run.start(); },
     part(kind) { if (kind === 'sunset') sun = { t0: performance.now(), back: true }; },
-    leave() { run.stop(); sun = null; },
+    leave() { run.stop(); sun = null; shelf.close(); },
     progress(p) { lightTo = Math.max(0, (p - .35) / .65); if (!g || still.matches) stage.style.setProperty('--light', lightTo.toFixed(3)); },
   };
 }

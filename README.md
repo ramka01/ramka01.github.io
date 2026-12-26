@@ -29,6 +29,7 @@
 | `assets/video/arcane-bg-tall.mp4` и `.jpg` | Тот же фон для телефонов | H.264, 608×1068, без звука, до 3 МБ |
 | `assets/img/portrait/` | Пик Чимбулачка: `mountains.webp` (горы и небо), `figure.webp` (фигура с табличкой), `*-depth.webp` (карты глубины, светлое ближе) | WebP |
 | `assets/img/film/` | 10 снимков главы 3: `frame-01.webp` … `frame-10.webp` и уменьшенные `thumb-01.webp` … `thumb-10.webp` для плёнки | WebP |
+| `assets/img/outro/` | Снимки в финале: `photo-01.webp` … `photo-05.webp` | WebP, до 1200 px по длинной стороне |
 | `assets/img/bee.webp` | Пчела, шесть положений крыльев. Нарисована для этого сайта | WebP, 1200×207 |
 
 Файлы `assets/img/hobbies/cat.webp`, `assets/video/edit-card.mp4` и `edit-card.jpg` лежат в репозитории, но сайт их сейчас не показывает.
@@ -42,9 +43,10 @@
 - `tracks`: название и исполнитель в плеере
 - `about`: строки о себе в главе 2, по одной в кавычках
 - `social`: TikTok и Instagram под ними, значки лежат в `js/icons.js`
-- `frames`: подпись под каждым снимком в `caption`
+- `frames`: снимки главы 3. `alt` описывает снимок для тех, кто слушает страницу
 - `scene`: пути к картине главы 3
 - `links`: ссылки в финале, туда же можно добавить контакт
+- `outro`: фото в финале, до пяти. Чтобы заменить фото, положи файл в `assets/img/outro/` под тем же именем. Если файла нет, рамка не появится
 
 ## Как подготовить файлы
 
@@ -60,6 +62,12 @@ ffmpeg -i song.mp3 -vn -af loudnorm=I=-16:TP=-1.5 -ar 44100 -c:a aac -b:a 160k -
 ffmpeg -i dance.mp4 -an -vf "fps=24,scale=1600:-2" -c:v libx264 -crf 23 -pix_fmt yuv420p -map_metadata -1 -movflags +faststart arcane-bg.mp4
 ```
 
+Фото для финала:
+
+```bash
+ffmpeg -i photo.jpg -vf "scale='min(1200,iw)':-2" -c:v libwebp -quality 82 -map_metadata -1 photo-01.webp
+```
+
 Картина для главы 3:
 
 ```bash
@@ -70,7 +78,7 @@ ffmpeg -i art.jpg -vf "scale=2400:-2" -c:v libwebp -quality 86 -map_metadata -1 
 
 - `js/director.js` следит за прокруткой и запускает переходы из `js/transitions.js`
 - `js/audio.js` ведёт два аудиоэлемента по очереди и плавно сводит треки за 2,8 секунды. Включается только по нажатию
-- `js/portrait.js` рисует портрет, стекло и параллакс в WebGL
+- `js/portrait.js` рисует портрет, облачное имя, стекло и параллакс в WebGL. Без WebGL облака делает SVG-фильтр из `index.html`
 - `css/glass.css` задаёт одно стекло для снимков, плеера и кнопок. У каждой главы свой оттенок, он меняется в одной строке
 - `js/glass.js` преломляет фон по краю стекла
 - `js/cursor.js` рисует в главе 2 курсор, свет за ним, пылинки и круги от нажатия. Работает только с мышью

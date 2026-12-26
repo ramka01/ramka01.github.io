@@ -1,13 +1,13 @@
 // Scroll decides which chapter is on. Crossing a boundary triggers a timed transition,
 // it is never scrubbed by the scroll position.
-import { clamp } from './util.js';
+import { clamp, still } from './util.js';
 import { play } from './transitions.js';
 
 const KINDS = ['tear', 'flood', 'sunset'];
 
 export class Director {
   index = -1;
-  #stop = null; #y = 0; #t = 0; #raf = 0; #calm = 0;
+  #stop = null; #y = 0; #t = 0; #raf = 0; #calm = 0; #rush = false;
 
   /** acts: [{ section, stage, enter, part, leave, preload, progress }] */
   constructor(acts, onChapter) {
@@ -42,7 +42,7 @@ export class Director {
     this.#stop?.();
     this.#stop = null;
     this.acts.forEach((act, k) => { if (k !== from && k !== to && act.on) this.#off(act); });
-    const fast = speed > 9 || Math.abs(to - from) > 1;
+    const fast = this.#rush || speed > 9 || Math.abs(to - from) > 1;
     const kind = !a ? 'none' : fast ? 'soft' : KINDS[Math.min(from, to)];
     if (!b.on) { b.on = true; b.stage.classList.add('is-on'); b.enter?.(kind); }
     this.onChapter({ from, to, fast });
@@ -57,6 +57,22 @@ export class Director {
   #off(act) { act.on = false; act.stage.classList.remove('is-on'); act.leave?.(); }
 
   go(i) { scrollTo({ top: i ? this.acts[i].section.offsetTop + 2 : 0, behavior: 'instant' }); }
+
+  /** Rewinds the film smoothly to a chapter. Any hand on the page stops it. */
+  glide(i) {
+    if (still.matches) return this.go(i);
+    const from = scrollY, to = i ? this.acts[i].section.offsetTop + 2 : 0, t0 = performance.now(), ms = 1500, hands = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    let id = 0;
+    const stop = () => { cancelAnimationFrame(id); this.#rush = false; hands.forEach(n => removeEventListener(n, stop)); };
+    const step = now => {
+      const t = clamp((now - t0) / ms), k = t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+      scrollTo({ top: from + (to - from) * k, behavior: 'instant' });
+      if (t < 1) id = requestAnimationFrame(step); else setTimeout(stop, 60);
+    };
+    this.#rush = true;
+    hands.forEach(n => addEventListener(n, stop, { passive: true }));
+    id = requestAnimationFrame(step);
+  }
 
   /** Scroll to a point inside the current chapter, 0..1. */
   seek(p) {

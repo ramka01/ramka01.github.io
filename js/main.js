@@ -9,11 +9,11 @@ import { ch3 } from './chapters/ch3.js';
 import { ch4 } from './chapters/ch4.js';
 
 let director;
-const go = i => director.go(i), seek = p => director.seek(p);
+const go = i => director.go(i), seek = p => director.seek(p), glide = i => director.glide(i);
 
 const sound = new Soundtrack(tracks);
 const player = makePlayer($('.player'), sound, chapters, go);
-const tools = { sound, player, go, seek };
+const tools = { sound, player, go, seek, glide };
 const sections = $$('.chapter');
 const acts = [ch1, ch2, ch3, ch4].map((make, i) => make(sections[i], tools));
 

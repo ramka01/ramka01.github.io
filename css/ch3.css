@@ -15,7 +15,7 @@
 
 /* a deck of glass frames: the next two look out over the top one */
 .js .ch3-stack {
-  --in: 10px; --strip: 58px; --foot: calc(var(--dock) + 12px);
+  --in: 10px; --strip: 36px; --foot: calc(var(--dock) + 12px);
   position: absolute; right: var(--pad); top: calc(var(--rim) + 26px); bottom: var(--foot);
   width: min(31.5vw, (100svh - var(--rim) - 26px - var(--foot) - var(--in) - var(--strip)) * .75 + 2 * var(--in));
   container-type: size; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; transition: translate .95s var(--soft);
@@ -34,8 +34,7 @@
 .print.is-held { transition: none; cursor: grabbing; }
 .print.is-gone { translate: calc(118cqw * var(--out, -1)) var(--y); opacity: 0; visibility: hidden; transition: translate .5s var(--soft), opacity .3s .08s, visibility 0s .5s; }
 .print img { display: block; width: 100%; height: calc(var(--iw) / var(--a, .75)); object-fit: cover; border-radius: calc(var(--r) - var(--in)); corner-shape: inherit; background: rgb(120 50 10 / .3) center / cover; pointer-events: none; -webkit-user-drag: none; }
-.print p { height: var(--strip); padding: 0 12px 1px; display: flex; align-items: center; justify-content: space-between; gap: 14px; font-size: clamp(13px, var(--iw) * .058, 17px); font-weight: 550; line-height: 1.2; letter-spacing: -.015em; text-wrap: balance; }
-.print small { flex: none; font-size: 14px; font-weight: 500; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.print small { display: flex; align-items: center; justify-content: flex-end; height: var(--strip); padding: 0 7px 1px; font-size: 14px; font-weight: 550; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
 
 /* the film: a scrubber like the one under a photo on an iPhone */
 .js .ch3-film { --r: 25px; --c: clamp(25px, 2.6vw, 42px); position: absolute; left: var(--pad); bottom: calc(var(--dock) + 12px); display: flex; gap: 4px; padding: 10px; touch-action: pan-y; cursor: pointer; transition: translate .8s var(--soft); }
@@ -50,14 +49,13 @@
 .js .stage:not(.is-set) .ch3-film { translate: 0 calc(100% + var(--dock) + 30px); transition: none; }
 
 @media (max-aspect-ratio: 1/1) {
-  .ch3 .wide { display: none; }
   .ch3 h2 { font-size: clamp(28px, 7.8vw, 60px); }
   .ch3-head p { margin-top: .6em; }
   .js .ch3-film { --r: 22px; left: var(--pad); right: var(--pad); height: 64px; bottom: calc(var(--dock) + 4px); padding: 9px; }
   .ch3-film button { flex: 1 1 0; width: auto; height: auto; transition: flex-grow .5s var(--spring), margin .5s var(--spring); }
   .ch3-film [aria-current] { flex-grow: 1.7; margin: 0 4px; }
   /* the photos rise over the field and the figure looks out above them */
-  .js .ch3-stack { --strip: 50px; --sit: .5; left: var(--pad); right: var(--pad); width: auto; top: clamp(34px, 100svh - 545px, 122px); bottom: calc(var(--dock) + 4px + 64px + 16px); }
+  .js .ch3-stack { --strip: 36px; --sit: .5; left: var(--pad); right: var(--pad); width: auto; top: clamp(34px, 100svh - 545px, 122px); bottom: calc(var(--dock) + 4px + 64px + 16px); }
   .js .stage:is(:not(.is-open), :not(.is-set)) .ch3-stack { translate: 0 100svh; }
   .js .is-open .ch3-head { opacity: 0; translate: 0 -24px; }
 }
@@ -68,8 +66,8 @@
 @media (max-height: 520px) and (orientation: landscape) {
   .ch3 h2 { font-size: 27px; }
   .ch3-head p { font-size: 15px; }
-  .js .ch3-stack { --strip: 40px; --foot: calc(var(--safe-b) + 18px); top: 22px; }
-  .print { --r: 24px; } .print small { display: none; } /* the film shows the place anyway */
+  .js .ch3-stack { --strip: 32px; --foot: calc(var(--safe-b) + 18px); top: 22px; }
+  .print { --r: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { .print, .print.is-gone, .js .ch3-stack, .js .ch3-film, .ch3-film button, .ch3-head, .ch3-scene img { transition: none; } }
 html:not(.js) .ch3 .stage { min-height: 0; } html:not(.js) :is(.ch3-stack, .ch3-film, .ch3-head p) { display: none; }

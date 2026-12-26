@@ -1,4 +1,4 @@
-import { $, clamp, el, glue, still, tall } from '../util.js';
+import { $, clamp, el, still, tall } from '../util.js';
 import { frames, scene } from '../content.js';
 import { refraction } from '../glass.js';
 import { air } from '../air.js';
@@ -12,7 +12,7 @@ export function ch3(section, { seek, player }) {
   const ratio = img => (img.naturalWidth / img.naturalHeight || .75).toFixed(4);
   const prints = frames.map((f, k) => {
     const img = el('img', { alt: f.alt, draggable: false });
-    const li = el('li', { className: 'print glass is-pane' }, img, ' ', el('p', {}, el('span', { textContent: glue(f.caption) }), ' ', el('small', { textContent: `${k + 1}/${N}` })));
+    const li = el('li', { className: 'print glass is-pane' }, img, ' ', el('small', { textContent: `${k + 1}/${N}` }));
     // a print keeps the proportions of its photo
     img.addEventListener('load', () => { li.style.setProperty('--a', ratio(img)); if (k === i) stack.style.setProperty('--top', ratio(img)); });
     li.style.zIndex = N - k;
@@ -21,7 +21,7 @@ export function ch3(section, { seek, player }) {
   });
   const cells = frames.map((f, k) => {
     const b = el('button', { type: 'button' }, el('img', { alt: '', draggable: false, width: 240, height: 320 }));
-    b.setAttribute('aria-label', `Кадр ${k + 1}: ${f.caption}`);
+    b.setAttribute('aria-label', `Кадр ${k + 1}: ${f.alt}`);
     b.addEventListener('click', e => { if (!e.detail) at(k); }); // keyboard; fingers and mice are handled below
     film.append(b);
     return b;

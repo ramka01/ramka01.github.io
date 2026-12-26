@@ -11,30 +11,67 @@
 @keyframes breathe { 0%, 100% { opacity: .3; transform: none; } 50% { opacity: .92; transform: translateY(-.4vh) scale(1.035); } }
 .ch4 .d1 { right: 7vw; top: 9vh; width: 5.2vw; --s: 2.4; --r: 14deg; }
 .ch4 .d2 { right: 16.5vw; top: 7vh; width: 1.7vw; --s: 5; --r: 8deg; }
-.ch4 .d3 { right: 4.4vw; top: 27vh; width: 1vw; --s: 8; }
-.ch4 .d4 { right: 20.5vw; top: 19vh; width: .8vw; --s: 9; --r: 20deg; }
-.ch4 .d5 { right: 11.6vw; top: 31vh; width: .8vw; --s: 9; --r: 45deg; }
-.ch4 .d6 { right: 5.4vw; bottom: 13vh; width: 13vw; --s: 2; }
+.ch4 .d3 { right: max(3.6vw, var(--side)); top: 6vh; width: 1vw; --s: 8; }
+.ch4 .d4 { right: 24vw; top: 12vh; width: .8vw; --s: 9; --r: 20deg; }
+.ch4 .d5 { right: 30vw; top: 5.5vh; width: .8vw; --s: 9; --r: 45deg; }
+.ch4 .d6 { inset: 0; --s: 2; }
 
 /* the morning at the end of the page: white light, then the mountains of the first chapter */
 .ch4-light { position: absolute; inset: 0; background: #fff; opacity: var(--light, 0); }
 .ch4-light::after { content: ""; position: absolute; left: 50%; bottom: 0; width: max(104vw, 100lvh); aspect-ratio: 2080 / 1472; transform: translate(-50%, 2%); background: url(../assets/img/portrait/mountains.webp) center / cover; opacity: calc(var(--light, 0) * var(--light, 0) * .9);
   --mist: linear-gradient(transparent 48%, rgb(0 0 0 / .05) 55%, rgb(0 0 0 / .2) 62%, rgb(0 0 0 / .5) 70%, #000 82%); -webkit-mask: var(--mist); mask: var(--mist); }
 
-.ch4 .safe { --pad: var(--side); display: flex; flex-direction: column; gap: clamp(26px, 5svh, 56px); padding-top: clamp(40px, 9svh, 100px); }
-.ch4 h2, .ch4-links, .ch4 noscript { font-size: clamp(27px, 3.5vw, 54px); line-height: 1.2; letter-spacing: -.03em; font-weight: 500; }
-.ch4-links { display: grid; gap: .5em; }
+.ch4 .safe { --pad: var(--side); --f: clamp(27px, 3.5vw, 54px); display: flex; flex-direction: column; gap: clamp(26px, 5svh, 56px); padding-top: clamp(40px, 9svh, 100px); }
+.ch4 h2, .ch4-links, .ch4 noscript { font-size: var(--f); line-height: 1.2; letter-spacing: -.03em; font-weight: 500; }
+.ch4-links { display: grid; gap: .5em; width: fit-content; }
 .ch4-links li { max-width: 24em; text-wrap: pretty; }
 .ch4-links a { text-decoration-thickness: 2px; text-underline-offset: .14em; transition: text-decoration-color .6s; text-decoration-color: rgb(20 34 45 / .4); }
 .ch4-links a:hover { text-decoration-color: currentColor; }
 
+/* the photos: a loose wall between the moon and the player. Every place is given in units of --k, so the wall
+   scales as one piece and nothing can touch anything else */
+.js .outro { position: absolute; right: var(--pad); top: calc(11vh + 5.2vw); bottom: calc(var(--dock) + 14px); width: min(55vw, 100vw - 2 * var(--pad) - 10.4 * var(--f)); container-type: size; }
+html:not(.js) .outro { display: none; }
+.outro ul { --k: min(100cqw / 92, 100cqh / 60); position: absolute; inset: 0 0 0 auto; margin-block: auto; width: calc(92 * var(--k)); height: calc(60 * var(--k)); }
+.outro li { position: absolute; left: calc(var(--x) * var(--k)); top: calc(var(--y) * var(--k)); width: calc(var(--w) * var(--k)); height: calc(var(--h) * var(--k)); rotate: var(--t, 0deg); }
+.o1 { --x: 27; --y: 2; --w: 38; --h: 21.4; --t: .8deg; }
+.o2 { --x: 69; --y: 8; --w: 22.5; --h: 28.1; --t: 1.8deg; }
+.o3 { --x: 38; --y: 27.4; --w: 19.6; --h: 32; --t: -1.2deg; }
+.o4 { --x: 2; --y: 8; --w: 21; --h: 21; --t: -1.8deg; }
+.o5 { --x: 0; --y: 33; --w: 34; --h: 22.7; --t: 1deg; }
+.outro-wave { --x: 66; --y: 48; --w: 22; --h: 4.4; color: #f6f3ea; pointer-events: none; }
+.outro li button { position: relative; display: block; width: 100%; height: 100%; border-radius: clamp(8px, var(--k) * 1.6, 16px); cursor: zoom-in; box-shadow: 0 1px 2px rgb(18 36 50 / .16), 0 18px 40px -14px rgb(18 36 50 / .5); transition: transform .6s var(--soft), box-shadow .5s; }
+.outro li button::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid rgb(255 255 255 / .62); background: rgb(120 146 162 / .10); transition: background-color .4s; }
+.outro li img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; background: rgb(236 242 245 / .3); }
+.outro li button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 12px; }
+@media (hover: hover) and (pointer: fine) {
+  .outro li:hover { z-index: 1; }
+  .outro li button:hover { transform: translateY(-6px) rotate(calc(var(--t) * -1.4)) scale(1.025); box-shadow: 0 2px 4px rgb(18 36 50 / .16), 0 28px 50px -14px rgb(18 36 50 / .55); }
+  .outro li button:hover::after { background: transparent; }
+}
+
+.outro-big { margin: 0; padding: 0; border: 0; width: 100%; height: 100%; max-width: none; max-height: none; background: rgb(20 34 45 / .46); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.outro-big::backdrop { background: none; }
+.outro-shut { display: grid; place-items: center; width: 100%; height: 100%; cursor: zoom-out; }
+.outro-shut:focus-visible { outline: none; }
+.outro-big img { max-width: min(88vw, 900px); max-height: 84svh; border-radius: 18px; box-shadow: 0 0 0 1px rgb(255 255 255 / .5), 0 30px 80px -20px rgb(10 22 32 / .7); }
+
 @media (max-aspect-ratio: 1/1) {
   .ch4-light::after { width: 150lvh; transform: translate(-61%, 0); }
+  /* a phone: the wall hangs under the words and is taller than wide */
+  .ch4 .safe { gap: clamp(16px, 3svh, 34px); padding-bottom: calc(var(--dock) + 14px); }
+  .js .outro { position: relative; inset: auto; width: auto; flex: 1; min-height: 0; }
+  .outro ul { --k: min(100cqw / 60, 100cqh / 77); inset: 0; margin: auto; width: calc(60 * var(--k)); height: calc(77 * var(--k)); }
+  .o1 { --x: 0; --y: .5; --w: 35.5; --h: 20; }
+  .o2 { --x: 32; --y: 51.5; --w: 20; --h: 25; }
+  .o3 { --x: 2; --y: 24.5; --w: 21.5; --h: 35.1; }
+  .o4 { --x: 39.5; --y: 3; --w: 20; --h: 20; --t: 1.6deg; }
+  .o5 { --x: 27.5; --y: 27; --w: 32; --h: 21.3; }
+  .outro-wave { --x: 4; --y: 66; --w: 20; --h: 4; }
   .ch4 .d1 { right: 24px; top: 34px; width: 38px; --s: 4; }
   .ch4 .d2 { right: 84px; top: 28px; width: 13px; --s: 8; }
   .ch4 .d3 { right: 20px; top: 104px; width: 9px; --s: 12; }
-  .ch4 .d6 { right: 22px; bottom: calc(var(--dock) + 11vh); width: 84px; --s: 4; }
+  .ch4 .d6 { --s: 4; }
   .ch4 :is(.d4, .d5) { display: none; }
 }
-@media (max-height: 520px) and (orientation: landscape) { .ch4 .d6 { display: none; } }
-@media (prefers-reduced-motion: reduce) { .doodle { animation: none; opacity: .7; } }
+@media (prefers-reduced-motion: reduce) { .outro li button { transition: none; } .doodle { animation: none; opacity: .7; } }
