@@ -20,7 +20,7 @@ html:not(.js) .portrait { position: relative; height: 100vh; }
 
 .ch1-words { pointer-events: none; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 14px; opacity: calc(1 - var(--p, 0) * 2.2); }
 .ch1-words p { font-weight: 700; font-size: clamp(21px, 2vw, 30px); line-height: 1.22; letter-spacing: -.02em; }
-.ch1-tilt { pointer-events: auto; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.ch1-tilt { --r: 22px; --frost: 10px; --sat: 1; --lift: 1; --ink: currentcolor; --pane: rgb(255 255 255 / .18); --top: rgb(255 255 255 / .34); pointer-events: auto; height: 44px; padding: 0 18px; font-weight: 600; font-size: 16px; letter-spacing: -.01em; }
 .ch1-tilt[hidden] { display: none; }
 .is-lens { cursor: pointer; }
 @media (max-aspect-ratio: 1/1) {

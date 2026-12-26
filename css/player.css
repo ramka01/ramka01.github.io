@@ -1,57 +1,36 @@
-.player {
-  --ink: #0d1626; --tint: rgb(255 255 255 / .46); --rim: rgb(255 255 255 / .95); --low: rgb(20 40 80 / .20);
-  position: fixed; z-index: 50; inset: auto 0 calc(var(--safe-b) + 18px); display: none; justify-content: center; pointer-events: none; color: var(--ink);
-}
+.player { position: fixed; z-index: 50; inset: auto 0 calc(var(--safe-b) + 18px); display: none; justify-content: center; pointer-events: none; color: var(--ink); }
 .js .player { display: flex; }
-.player[data-chapter="2"] { --ink: #fff; --tint: rgb(28 16 62 / .50); --rim: rgb(255 170 215 / .80); --low: rgb(30 220 205 / .50); }
-.player[data-chapter="3"] { --ink: #1b0c02; --tint: rgb(255 190 140 / .46); --rim: rgb(255 244 230 / .90); --low: rgb(120 30 0 / .30); }
-.player[data-chapter="4"] { --ink: #14222d; --tint: rgb(232 238 240 / .44); --rim: rgb(255 255 255 / .80); --low: rgb(30 50 66 / .30); }
 
-.player-glass {
-  position: relative; pointer-events: auto; display: flex; align-items: center; height: 60px; border-radius: 30px; max-width: calc(100vw - 28px);
-  background: var(--tint);
-  -webkit-backdrop-filter: blur(14px) saturate(1.9) brightness(1.05); backdrop-filter: blur(14px) saturate(1.9) brightness(1.05);
-  box-shadow: 0 10px 30px rgb(8 14 34 / .18), 0 2px 6px rgb(8 14 34 / .10);
-  transition: background-color .5s, color .5s;
-}
-/* the bright edge: light from the upper left, a weaker return on the lower right */
-.player-glass::before {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
-  background: linear-gradient(135deg, var(--rim), rgb(255 255 255 / .12) 34%, var(--low) 62%, var(--rim));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
-.player-glass::after {
-  content: ""; position: absolute; inset: 2px; border-radius: inherit; pointer-events: none;
-  box-shadow: inset 0 7px 10px -7px var(--rim), inset 0 -9px 12px -9px var(--low), inset 9px 0 12px -10px rgb(255 255 255 / .5);
-}
-.player-toggle { flex: none; height: 60px; min-width: 60px; padding: 0 18px; border-radius: 30px; display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; white-space: nowrap; transition: transform .16s ease-out; }
-.player-toggle:active { transform: scale(.95); }
-.player-toggle svg { width: 24px; height: 24px; fill: currentColor; }
-.player-toggle:focus-visible { outline-offset: -5px; border-radius: 26px; }
+.player-glass { --r: 30px; --frost: 18px; position: relative; pointer-events: auto; display: flex; align-items: center; height: 60px; max-width: calc(100vw - 28px); padding: 0 8px; }
+.player-glass, .player-glass::before { transition: background-color .6s, color .6s; }
+
+.player-toggle { flex: none; height: 44px; min-width: 44px; padding: 0 16px 0 13px; border-radius: 22px; display: flex; align-items: center; justify-content: center; gap: 9px; font-weight: 600; font-size: 17px; letter-spacing: -.015em; white-space: nowrap; }
+.player-toggle svg { width: 22px; height: 22px; fill: currentColor; }
+.player-toggle:focus-visible { outline: 2px solid; outline-offset: -2px; border-radius: 22px; }
 .i-pause, .player[data-state="playing"] .i-play { display: none; }
 .player[data-state="playing"] .i-pause { display: block; }
 .player:not([data-state="locked"]) .player-invite { display: none; }
-.player:not([data-state="locked"]) .player-toggle { padding-right: 12px; min-width: 54px; }
+.player:not([data-state="locked"]) .player-toggle { width: 44px; padding: 0; background: color-mix(in srgb, currentColor 11%, transparent); }
 
-.player-track { display: grid; align-content: center; width: 184px; line-height: 1.25; font-size: 13px; }
+.player-track { display: grid; align-content: center; width: 196px; padding-left: 12px; line-height: 1.28; letter-spacing: -.012em; }
 .player[data-state="locked"] .player-track { display: none; }
-.player-artist:empty { display: none; }
-.player-artist, .player-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.player-title { font-weight: 700; font-size: 15px; }
-.player-title a { text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
-.player-title a:hover { text-decoration-color: currentColor; }
+.player-track span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player-title { font-weight: 600; font-size: 15px; }
+.player-artist { font-weight: 450; font-size: 13px; color: var(--quiet); }
+.player-title a { text-decoration: none; }
+.player-title a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .player-title a:focus-visible { outline-offset: -2px; }
 
-.player-chapters { display: flex; padding: 0 14px 0 6px; }
-.player-chapters button { width: 28px; height: 44px; display: grid; place-items: center; }
-.player-chapters span { width: 9px; height: 9px; border-radius: 9px; background: currentColor; opacity: .38; transition: height .25s ease-out, opacity .25s; }
-.player-chapters button:hover span { opacity: .75; }
-.player-chapters [aria-current] span { height: 24px; opacity: 1; }
-.player-chapters button:focus-visible { outline-offset: -4px; }
-@media (max-width: 430px) {
-  .player-track { width: min(184px, 100vw - 206px); }
-  .player-chapters { padding-right: 10px; padding-left: 0; }
+.player-chapters { display: flex; padding: 0 6px; }
+.player-chapters button { height: 44px; padding: 0 4px; display: grid; place-items: center; }
+.player-chapters span { width: 8px; height: 8px; border-radius: 4px; background: currentColor; opacity: .34; transition: width .5s var(--spring), opacity .3s; }
+.player-chapters button:hover span { opacity: .7; }
+.player-chapters [aria-current] span { width: 24px; opacity: 1; }
+.player-chapters button:focus-visible { outline: 2px solid; outline-offset: -8px; border-radius: 14px; }
+@media (max-width: 430px) { .player-track { width: min(196px, 100vw - 176px); } }
+/* a phone on its side: in chapter three the player slides under the film and the photo keeps its full height */
+@media (max-height: 520px) and (orientation: landscape) {
+  .player-glass { transition: translate .8s var(--soft); }
+  .player[data-chapter="3"] .player-glass { translate: calc(50% - 50vw + var(--side)) 0; }
 }
-@media (max-width: 374px) { .player-title { font-size: 14px; letter-spacing: -.02em; } }
-@media (prefers-reduced-transparency: reduce) { .player { --tint: rgb(255 255 255 / .94) !important; --ink: #0d1626 !important; } }
+@media (prefers-reduced-motion: reduce) { .player-glass { transition: none; } }

@@ -1,10 +1,10 @@
 @font-face { font-family: Onest; src: url(../assets/fonts/onest-cyrillic-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 @font-face { font-family: Onest; src: url(../assets/fonts/onest-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122; }
-@font-face { font-family: Underdog; src: url(../assets/fonts/underdog-cyrillic-400-normal.woff2) format("woff2"); font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face { font-family: Underdog; src: url(../assets/fonts/underdog-latin-400-normal.woff2) format("woff2"); font-display: swap; unicode-range: U+0000-00FF, U+2000-206F; }
 
 :root {
-  --pad: clamp(20px, 3.4vw, 52px);
+  --rim: clamp(20px, 3.4vw, 52px); /* the free edge around everything */
+  --side: max(var(--rim), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); /* clear of the notch of a phone on its side */
+  --pad: var(--rim); /* the sides of a chapter */
   --safe-b: env(safe-area-inset-bottom, 0px);
   --dock: calc(var(--safe-b) + 92px); /* room the player takes at the bottom */
   font-family: Onest, system-ui, sans-serif;
@@ -24,14 +24,14 @@ h1, h2 { text-wrap: balance; }
 
 .chapter { position: relative; }
 .stage { position: relative; min-height: 100vh; overflow: hidden; }
-.safe { position: relative; padding: var(--pad) var(--pad) var(--dock); }
+.safe { position: relative; padding: var(--rim) var(--pad) var(--dock); }
 
 /* With JavaScript each section is only scroll distance; its stage is fixed to the screen. */
 .js .stage { position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; min-height: 0; visibility: hidden; }
 .js .stage.is-on { visibility: visible; z-index: 2; }
 .js .safe { position: absolute; inset: 0 0 auto; height: 100vh; height: 100svh; }
 .js .ch1 { height: 190vh; height: 190lvh; }
-.js .ch2 { height: 360vh; height: 360lvh; }
+.js .ch2 { height: 260vh; height: 260lvh; }
 .js .ch3 { height: 560vh; height: 560lvh; }
 .js .ch4 { height: 230vh; height: 230lvh; }
 
@@ -40,28 +40,3 @@ h1, h2 { text-wrap: balance; }
 
 .sunset { position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; z-index: 4; }
 .sunset-sun { position: absolute; inset: 0; background: #dd4f0a; }
-
-/* Hand-drawn lines. Three drawings of the same thing take turns, four frames a second. */
-.doodle { position: absolute; pointer-events: none; }
-.doodle svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.doodle path { fill: none; stroke: currentColor; stroke-width: var(--s, 3.2); stroke-linecap: round; stroke-linejoin: round; }
-.doodle .halo { stroke-width: calc(var(--s, 3.2) * 3.4) !important; opacity: .15; }
-.doodle g { opacity: 0; animation: boil .75s steps(1) infinite; }
-.doodle g:nth-child(2) { animation-delay: -.25s; }
-.doodle g:nth-child(3) { animation-delay: -.5s; }
-.doodle.is-mark path { vector-effect: non-scaling-stroke; stroke-width: 3.5px; }
-/* nothing off screen needs to move */
-.js .stage:not(.is-on) :is(.doodle, .doodle g) { animation-play-state: paused; }
-@keyframes boil { 0% { opacity: 1; } 34% { opacity: 0; } } /* a hair over a third, so there is never an empty frame */
-
-.margins { position: absolute; inset: 0; pointer-events: none; }
-.margins .doodle svg { transform: rotate(var(--r, 0deg)); }
-/* each one is drawn in six steps as the chapter opens */
-.margins .doodle path { stroke-dasharray: 1 2; stroke-dashoffset: 1.06; }
-.margins.is-drawn .doodle path { animation: sketch .5s steps(6) calc(.35s + var(--i) * .13s) forwards; }
-@keyframes sketch { to { stroke-dashoffset: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .doodle g { animation: none; }
-  .doodle g:first-child { opacity: 1; }
-  .margins .doodle path, .margins.is-drawn .doodle path { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; }
-}

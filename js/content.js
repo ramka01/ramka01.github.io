@@ -3,41 +3,42 @@
 
 const listen = q => 'https://music.youtube.com/search?q=' + encodeURIComponent(q);
 
-// title: название, artist: исполнитель. Если название пустое, плеер показывает только исполнителя.
-// Пока в assets/audio лежат временные наброски, плеер сам пишет «Набросок в духе». Положи настоящий
-// файл под тем же именем, и пометка пропадёт.
+// title: название, artist: исполнитель. href: куда ведёт название в плеере.
 export const tracks = [
   { src: 'assets/audio/wind.m4a', title: 'Ветер', artist: 'Высоко в горах' },
-  { src: 'assets/audio/act-2.m4a', title: 'Ma Meilleure Ennemie', artist: 'Stromae, Pomme', href: listen('Stromae Pomme Ma Meilleure Ennemie') },
-  { src: 'assets/audio/act-3.m4a', title: '', artist: 'Frank Ocean', href: listen('Frank Ocean') }, // впиши название песни
-  { src: 'assets/audio/act-4.m4a', title: '', artist: 'Mac Miller', href: listen('Mac Miller') }, // впиши название песни
+  { src: 'assets/audio/act-2.m4a', title: 'Ma Meilleure Ennemie', artist: 'Stromae', href: listen('Stromae Ma Meilleure Ennemie') },
+  { src: 'assets/audio/act-3.m4a', title: 'Nights', artist: 'Frank Ocean', href: listen('Frank Ocean Nights') },
+  { src: 'assets/audio/act-4.m4a', title: 'Congratulations', artist: 'Mac Miller', href: listen('Mac Miller Congratulations') },
 ];
 
 export const chapters = [
   { id: 'gory', name: 'Горы', bar: '#3f79c4' },
   { id: 'hobbi', name: 'Чем я живу', bar: '#140d2e' },
-  { id: 'kadry', name: 'Кадры', bar: '#ff6a13' },
+  { id: 'kadry', name: 'Кадры', bar: '#fdb333' },
   { id: 'final', name: 'Финал', bar: '#90a5b1' },
 ];
 
 // Фон второй главы. Рядом с каждым видео лежит постер с тем же именем и расширением .jpg.
 export const video = { wide: 'assets/video/arcane-bg.mp4', tall: 'assets/video/arcane-bg-tall.mp4' };
 
+// Карточки второй главы. Порядок в списке = порядок на экране, сетка раскладывает их сама.
 // kind: photo  карточка с фотографией, img: путь к файлу WebP
 //       video  карточка с монтажом, video: путь к MP4 (рядом постер .jpg). Открывается крупно и со звуком
-//       chalk  карточка без фотографии, draw: рисунок мелом (peaks, vinyl, code, hours, star, spiral)
-// story: текст на обороте
-// at: место на столе в процентах и наклон, отдельно для широкого и узкого экрана
+//       tile   карточка со значком, icon: имя из js/icons.js (mountain, music, hourglass, code, camera, game, book, bike, heart)
+// note: короткая строка на карточке, story: текст, когда карточка открыта
 export const hobbies = [
-  { kind: 'photo', title: 'Кот', img: 'assets/img/hobbies/cat.webp', story: 'Маска Иноскэ, две катаны и очень серьёзный взгляд.', at: { wide: [12, 62, -6], tall: [27, 42, -6] } },
-  { kind: 'video', title: 'Мои эдиты', video: 'assets/video/edit-card.mp4', at: { wide: [82, 25, 4], tall: [70, 34, 5] } },
-  { kind: 'chalk', title: 'Горы', draw: 'peaks', story: 'Пик Чимбулачка, 3450 метров. Доказательство в первой главе.', at: { wide: [30, 78, 5], tall: [24, 68, 4] } },
-  { kind: 'chalk', title: 'Музыка', draw: 'vinyl', story: 'Stromae и Pomme, Frank Ocean, Mac Miller. Они и ведут этот сайт от главы к главе.', at: { wide: [90, 63, 6], tall: [77, 53, 6] } },
-  { kind: 'chalk', title: 'Аркейн', draw: 'hours', story: 'Экко и Паудер танцуют по кругу, пока открыта эта глава.', at: { wide: [74, 68, -5], tall: [50, 60, -3] } },
-  { kind: 'chalk', title: 'Код', draw: 'code', story: 'Этот сайт собран без библиотек: HTML, CSS и JavaScript. Код открыт на GitHub.', at: { wide: [31, 51, -4], tall: [76, 73, -5] } },
-  // Ещё одна карточка: скопируй строку, убери // в начале и подбери место
-  // { kind: 'photo', title: 'Новое хобби', img: 'assets/img/hobbies/moe-hobbi.webp', story: 'Пара строк о нём.', at: { wide: [52, 80, 3], tall: [50, 76, 3] } },
+  { kind: 'photo', title: 'Кот', note: 'В маске Иноскэ', img: 'assets/img/hobbies/cat.webp', story: 'Маска Иноскэ, две катаны и очень серьёзный взгляд.' },
+  { kind: 'tile', title: 'Горы', note: '3450 метров', icon: 'mountain', story: 'Пик Чимбулачка, 3450 метров. Доказательство в первой главе.' },
+  { kind: 'tile', title: 'Музыка', note: 'Stromae, Frank, Mac', icon: 'music', story: 'Stromae и Pomme, Frank Ocean, Mac Miller. Они и ведут этот сайт от главы к главе.' },
+  { kind: 'video', title: 'Мои эдиты', note: 'Открываются со звуком', video: 'assets/video/edit-card.mp4' },
+  { kind: 'tile', title: 'Аркейн', note: 'Экко и Паудер', icon: 'hourglass', story: 'Экко и Паудер танцуют по кругу, пока открыта эта глава.' },
+  { kind: 'tile', title: 'Код', note: 'Без библиотек', icon: 'code', story: 'Этот сайт собран без библиотек: HTML, CSS и JavaScript. Код открыт на GitHub.' },
+  // Ещё одна карточка: скопируй строку и убери // в начале
+  // { kind: 'tile', title: 'Новое хобби', note: 'Коротко', icon: 'heart', story: 'Пара предложений о нём.' },
 ];
+
+// Картина за третьей главой: для широких экранов и для телефонов.
+export const scene = { wide: 'assets/img/flower-boy.webp', tall: 'assets/img/flower-boy-tall.webp' };
 
 // Файлы: assets/img/film/frame-01.webp и уменьшенная копия thumb-01.webp для плёнки.
 // caption: подпись на снимке, alt: описание для тех, кто слушает страницу, а не смотрит.

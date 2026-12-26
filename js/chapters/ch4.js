@@ -38,9 +38,7 @@ export function ch4(section, { go }) {
   const stage = $('.stage', section), canvas = $('.ch4-water', section);
   let g = null, light = 0, lightTo = 0, sun = null;
 
-  const calm = margins(['moon', 'star', 'tiny', 'tiny', 'tiny', 'wave'], 31);
-  calm.classList.add('is-calm');
-  canvas.after(calm);
+  canvas.after(margins(['moon', 'star', 'tiny', 'tiny', 'tiny', 'wave'], 31));
 
   $('.ch4-links', section).append(...links.map(l => {
     const li = el('li', { className: l.link ? '' : 'is-plain' }, l.before);

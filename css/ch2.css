@@ -1,99 +1,98 @@
-.ch2 .stage { background: #140d2e; color: #fff; font-family: Underdog, Onest, serif; --cyan: #5fd6de; --pink: #e58fb6; --sun: #ffc64b; }
-.ch2-screen { position: absolute; inset: 0; background: center / cover no-repeat; overflow: hidden; isolation: isolate; }
+.ch2 .stage { background: #140d2e; color: #fff; }
+.ch2-screen { position: absolute; inset: 0; background: center / cover no-repeat; overflow: hidden; }
 .ch2-screen video { width: 100%; height: 100%; object-fit: cover; opacity: 0; }
 .ch2-screen.is-rolling video { opacity: 1; }
-/* darker edges keep the cards and the heading readable over any footage */
-.ch2-screen::before { content: ""; position: absolute; inset: 0; z-index: 1; background:
-  linear-gradient(rgb(16 7 40 / .66), rgb(16 7 40 / 0) 40%),
-  radial-gradient(120% 95% at 50% 46%, rgb(12 5 32 / 0) 34%, rgb(12 5 32 / .70) 100%); }
-/* film grain: one small tile that jumps between four places */
-.ch2-screen::after { content: ""; position: absolute; inset: -80px; z-index: 1; opacity: .5; background: var(--grain); animation: grain .5s steps(1) infinite; }
-@keyframes grain { 0% { transform: none; } 25% { transform: translate(-37px, 24px); } 50% { transform: translate(29px, -41px); } 75% { transform: translate(-18px, -23px); } }
+/* a soft scrim: darker under the heading and the cards, clear in the middle where the film plays */
+.ch2-screen::after { content: ""; position: absolute; inset: 0; background:
+  radial-gradient(70% 60% at 0 0, rgb(10 4 30 / .62), transparent),
+  linear-gradient(transparent 38%, rgb(10 4 30 / .46) 74%, rgb(10 4 30 / .66)); }
 
-.ch2-head { position: relative; z-index: 1; width: fit-content; }
-.ch2 h2 { position: relative; font-weight: 400; font-size: clamp(42px, 6.1vw, 96px); line-height: .98; width: fit-content; }
-.ch2 h2 .doodle { display: block; position: relative; color: var(--sun); width: 74%; height: .26em; margin-top: .04em; }
-.ch2-head p { position: relative; width: fit-content; margin-top: .5em; font-size: clamp(19px, 1.7vw, 26px); }
-.ch2-head p .doodle { left: calc(100% + .7em); top: -.35em; width: 2.7em; height: 2.7em; color: var(--pink); --s: 4; --r: 30deg; }
-.ch2-head p .doodle svg { transform: rotate(var(--r)); }
+.ch2 .safe { --pad: max(var(--side), (100vw - 1760px) / 2); } /* the cards do not drift apart on very wide screens */
+.ch2-head { position: relative; }
+.ch2 h2 { font-size: clamp(34px, 4.9vw, 84px); font-weight: 700; line-height: 1.02; letter-spacing: -.045em; }
+.ch2-head p { margin-top: .75em; font-size: clamp(16px, 1.35vw, 21px); font-weight: 450; color: rgb(255 255 255 / .78); }
 
-/* margin drawings: corners and gaps only, never over the text or the places where cards land */
-.ch2 .margins { color: var(--cyan); }
-.ch2 :is(.d2, .d5, .d7, .d8) { color: var(--pink); }
-.ch2 .d1 { right: 1.5vw; top: 2.4vh; width: 5.6vw; --s: 3.6; }
-.ch2 .d2 { left: 43vw; top: 7vh; width: 3.3vw; --s: 5.4; --r: -8deg; }
-.ch2 .d3 { left: 50vw; top: 15vh; width: 1.5vw; --s: 11; --r: 14deg; }
-.ch2 .d4 { left: .7vw; top: 36vh; width: 2.4vw; --s: 5; --r: 60deg; }
-.ch2 .d5 { left: 1.6vw; bottom: 3vh; width: 5.4vw; --s: 3.6; --r: 160deg; }
-.ch2 .d6 { right: 2vw; bottom: 4.5vh; width: 7.4vw; --s: 3.8; --r: -24deg; }
-.ch2 .d7 { left: 12vw; bottom: 5vh; width: 1.6vw; --s: 11; }
-.ch2 .d8 { right: .7vw; top: 44vh; width: 3vw; --r: 80deg; }
-.ch2 .d9 { left: 65vw; top: 8vh; width: 1.8vw; --s: 10; --r: 40deg; }
-
-.js .ch2-table { position: absolute; inset: 0; }
-.ch2-table li { position: absolute; inset: 0 auto auto 0; visibility: hidden; }
-.ch2-table li.is-dealt { visibility: inherit; }
-.obj { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); transform-style: preserve-3d; -webkit-transform-style: preserve-3d; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; will-change: transform; }
-.is-held .obj { cursor: grabbing; }
-.obj-front, .obj-back { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; -webkit-clip-path: var(--torn); clip-path: var(--torn); }
-.obj-front { display: flex; flex-direction: column; background: #1f1347; padding: 4% 4% 0; }
-.obj-front > img { width: 100%; flex: 1; min-height: 0; object-fit: cover; pointer-events: none; }
-.obj-name { text-align: left; font-size: calc(var(--w) * .125); line-height: 1; padding: .42em .55em .58em; }
-.obj-back { transform: rotateY(180deg); display: grid; align-items: center; text-align: left; padding: 10%; font-size: calc(var(--w) * var(--fs, .09)); line-height: 1.26; background: #0b7f80; }
-.obj:focus-visible { outline: 3px solid var(--sun); outline-offset: 5px; }
-
-.obj-photo { --w: clamp(136px, 15.6vw, 246px); --h: calc(var(--w) * 1.5); }
-.obj-video { --w: clamp(176px, 21vw, 330px); --h: calc(var(--w) * .72); }
-.obj-video .obj-front { background: #0e0828; padding: 3% 3% 0; }
-.obj-video .obj-name { font-size: calc(var(--w) * .078); }
-.obj-clip { position: relative; flex: 1; min-height: 0; overflow: hidden; }
-.obj-clip video { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.obj-clip .doodle { left: 50%; top: 50%; width: 21%; transform: translate(-46%, -50%); --s: 7; }
-.obj-video.is-live .doodle { visibility: hidden; }
-
-/* no photo yet: a chalk drawing on flat colour */
-.obj-chalk { --w: clamp(112px, 12.4vw, 196px); --h: calc(var(--w) * 1.1); }
-.obj-chalk .obj-front { background: var(--flat, #0b7f80); align-items: center; padding: 9% 7% 0; }
-.obj-chalk .doodle { position: relative; flex: 1; min-height: 0; aspect-ratio: 1; --s: 3.4; }
-.obj-chalk .doodle svg { position: absolute; inset: 0; }
-.obj .halo { display: none; } /* chalk does not glow */
-.obj-chalk .obj-name { align-self: flex-start; font-size: calc(var(--w) * .15); padding: .5em .25em .62em; }
-.obj-chalk .obj-back { background: #1f1347; }
-li:nth-child(4n) .obj-chalk .obj-front { --flat: #b3286a; }
-li:nth-child(4n + 1) .obj-chalk .obj-front { --flat: #47309a; }
-li:nth-child(4n + 2) .obj-chalk .obj-front { --flat: #1f5796; }
-
-.ch2-scrim { position: absolute; inset: 0 0 -20lvh; background: rgb(14 6 36 / .72); visibility: hidden; }
-.is-open .ch2-scrim { visibility: inherit; z-index: 2; }
-.is-open .ch2-table { z-index: 3; pointer-events: none; }
-.is-open .obj[aria-expanded="true"] { pointer-events: auto; cursor: pointer; }
-.is-open li:not(:has([aria-expanded="true"])) { opacity: .28; }
-
-/* the edit, shown large and with sound */
-.theatre { margin: 0; padding: 0; border: 0; width: 100%; height: 100%; max-width: none; max-height: none; background: rgb(10 4 26 / .90); color: #fff; font-family: Underdog, Onest, serif; touch-action: none; }
-.theatre[open] { display: grid; place-content: center; justify-items: center; gap: 12px; }
-.theatre::backdrop { background: none; }
-.theatre video { max-width: min(94vw, 1200px); max-height: calc(100svh - 120px); background: #000; animation: unroll .34s steps(4) both; }
-.theatre-close { min-height: 48px; padding: 0 22px; font-size: 21px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; text-decoration-color: var(--pink, #e58fb6); }
-@keyframes unroll { from { transform: scale(.5) rotate(-5deg); } }
-
-html:not(.js) :is(.ch2-table, .ch2-head p) { display: none; }
-@media (max-aspect-ratio: 1/1) { /* a phone keeps four small ones, away from thumbs and cards */
-  .ch2 :is(.d4, .d5, .d6, .d7, .d8), .ch2-head p .doodle { display: none; }
-  .ch2 .d1 { right: 18px; top: 20px; width: 50px; --s: 5; }
-  .ch2 .d2 { left: auto; right: 84px; top: 58px; width: 26px; --s: 8; }
-  .ch2 .d3 { left: auto; right: 22px; top: 96px; width: 14px; --s: 14; }
-  .ch2 .d9 { left: auto; right: 58px; top: 118px; width: 12px; --s: 15; }
-  .obj-photo { --w: clamp(136px, 34vw, 270px); }
-  .obj-video { --w: clamp(176px, 45vw, 350px); }
-  .obj-chalk { --w: clamp(112px, 28vw, 220px); }
+/* the widgets: a photo, a video and small tiles in one grid, so nothing can overlap */
+.js .ch2-grid {
+  --gap: clamp(9px, 1.25vw, 18px); --h: clamp(150px, 44svh, 440px); --edge: clamp(14px, 1.5vw, 22px); --in: 9px; --strip: clamp(48px, 15%, 64px);
+  position: absolute; inset: auto var(--pad) calc(var(--dock) + 14px); height: var(--h); display: grid; gap: var(--gap);
+  grid: repeat(2, minmax(0, 1fr)) / auto-flow minmax(0, 1fr); grid-template-columns: calc(var(--h) * .66) minmax(0, 1fr) minmax(0, 1fr) min(var(--h) * 1.44, 39vw);
+  translate: 0 calc(var(--p, 0) * -22px);
 }
-@media (max-height: 520px) and (orientation: landscape) {
-  .ch2 h2 { font-size: 34px; }
-  .ch2-head p, .ch2 .margins { display: none; }
-  .js .ch2-table { bottom: 62px; }
-  .obj-photo { --w: clamp(84px, 30svh, 130px); }
-  .obj-video { --w: clamp(130px, 44svh, 200px); }
-  .obj-chalk { --w: clamp(78px, 25svh, 110px); }
+.ch2-grid li { position: relative; min-width: 0; container-type: size; }
+.ch2-grid :is(.is-photo, .is-video) { grid-row: 1 / 3; }
+.ch2-grid .is-video { grid-column: 4; }
+.is-held { z-index: 2; }
+
+.card { position: absolute; inset: 0; width: 100%; height: 100%; text-align: left; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.is-held .card { cursor: grabbing; }
+.card:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: var(--r); }
+.card-words { display: block; line-height: 1.25; }
+.card-words b { display: block; font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
+.card-words small { display: block; font-size: 14px; font-weight: 450; color: var(--quiet); }
+.card-pic { position: relative; display: block; overflow: hidden; background: rgb(255 255 255 / .08); }
+.card-pic :is(img, video) { width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+
+.card-tile { display: flex; flex-direction: column; justify-content: space-between; padding: clamp(12px, 10cqh, 20px) var(--edge) clamp(11px, 8.5cqh, 16px); }
+.card-tile .icon { width: clamp(24px, 17cqh, 32px); height: auto; aspect-ratio: 1; }
+.card-tile .icon, .sheet-tile .icon { stroke-width: 1.5px; } .icon * { vector-effect: non-scaling-stroke; }
+
+/* pictures sit inside the glass with a concentric corner */
+.card:is(.card-photo, .card-video) { display: flex; flex-direction: column; padding: 9px 9px 0; }
+.card:is(.card-photo, .card-video) .card-pic { flex: 1; min-height: 0; width: 100%; border-radius: calc(var(--r) - 9px); corner-shape: inherit; }
+.card:is(.card-photo, .card-video) .card-words { padding: 11px calc(var(--edge) - 9px) 16px; }
+.card-photo img { object-position: 50% 22%; }
+.card-video video { position: absolute; inset: 0; opacity: 0; }
+.is-live video { opacity: 1; }
+
+/* the triangle is optically centred: its weight sits left of its box */
+.play { position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; display: grid; place-items: center; --r: 32px; --frost: 10px; --pane: rgb(255 255 255 / .20); corner-shape: round; transition: scale .5s var(--spring), opacity .25s; }
+.play .icon { width: 26px; height: 26px; translate: 1px 0; fill: currentColor; stroke: none; }
+.card:hover .play { scale: 1.08; }
+.is-live .play { opacity: 0; }
+
+/* opened */
+.sheet .card-words b { font-size: clamp(24px, 6vw, 30px); letter-spacing: -.035em; }
+.sheet .card-words small { margin-top: 8px; font-size: clamp(17px, 4.6vw, 20px); line-height: 1.38; color: rgb(255 255 255 / .86); text-wrap: pretty; }
+.sheet-tile .sheet-body { width: min(400px, 100vw - 40px); padding: 26px; }
+.sheet-tile .sheet-body .icon { width: 44px; height: 44px; margin-bottom: clamp(48px, 12svh, 96px); }
+.sheet-photo .sheet-body { width: min(400px, 100vw - 40px, (100svh - 190px) * .74); padding: 10px; }
+.sheet-photo .sheet-body .card-pic { aspect-ratio: 682 / 900; border-radius: 30px; }
+.sheet-photo .sheet-body .card-words { padding: 16px 14px 18px; }
+.sheet-video .sheet-body { padding: 10px; }
+.sheet-video .sheet-body b { display: block; padding: 11px 60px 19px 14px; font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
+.sheet-video .sheet-body video { width: min(1120px, 100vw - 40px, (100svh - 120px) * 1.778); max-height: calc(100svh - 120px); aspect-ratio: 16 / 9; border-radius: 30px; background: #000; }
+.sheet-video .round { top: 14px; right: 14px; }
+
+html:not(.js) :is(.ch2-grid, .ch2-head p) { display: none; }
+
+@media (max-aspect-ratio: 1/1) { /* a phone: two columns, the photo tall, the video wide */
+  .js .ch2 .safe { display: flex; flex-direction: column; gap: clamp(14px, 2.6svh, 26px); }
+  .js .ch2-grid { position: relative; inset: auto; flex: 1; min-height: 0; max-height: 680px; height: auto; grid: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.12fr) / repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
+  .ch2-grid .is-photo { grid-area: 1 / 1 / 3 / 2; }
+  .ch2-grid .is-video { grid-area: 3 / 1 / 4 / 3; }
+  .ch2-screen::after { background: linear-gradient(rgb(10 4 30 / .60), rgb(10 4 30 / .14) 26%, rgb(10 4 30 / .30) 60%, rgb(10 4 30 / .62)); }
+  .js .ch2-grid { --edge: 15px; }
+  .card { --r: 28px; }
+  .card-words b { font-size: 17px; }
+  .card-words small { font-size: 13px; }
+  .card.card-photo .card-words { padding: 8px 6px 12px; }
+  .card.card-video { flex-direction: row; align-items: center; padding: 8px; gap: 14px; }
+  .card.card-video .card-pic { flex: none; width: auto; height: 100%; aspect-ratio: 16 / 9; max-width: 62%; }
+  .card.card-video .card-words { padding: 0 8px 0 0; }
+  .play { width: 48px; height: 48px; --r: 24px; } .play .icon { width: 20px; height: 20px; }
 }
-@media (prefers-reduced-motion: reduce) { .ch2-screen::after, .theatre video { animation: none; } }
+@media (max-height: 520px) and (orientation: landscape) { /* a phone on its side: one line of heading, the rest is for the cards */
+  .ch2 h2 { font-size: 28px; } .ch2 h2 br, .ch2-head p { display: none; }
+  .js .ch2-grid { --edge: 14px; --h: calc(100svh - var(--rim) - 28px - 16px - var(--dock) - 4px); bottom: calc(var(--dock) + 4px); grid-template-columns: minmax(0, .8fr) repeat(2, minmax(0, 1fr)) minmax(0, 1.75fr); translate: none; }
+  .card { --r: 24px; }
+  .card-words b { font-size: 16px; } .card-words small { font-size: 13px; }
+  .card-tile .icon { width: 24px; }
+  .card:is(.card-photo, .card-video) { padding: 7px 7px 0; }
+  .card:is(.card-photo, .card-video) .card-words { padding: 7px 7px 10px; }
+  .play { width: 48px; height: 48px; --r: 24px; } .play .icon { width: 20px; height: 20px; }
+  @container (max-width: 150px) { .card-words small { display: none; } }
+  .sheet-photo .sheet-body { display: flex; align-items: center; gap: 22px; width: min(620px, 100vw - 2 * var(--side)); }
+  .sheet-photo .sheet-body .card-pic { flex: none; height: calc(100svh - 64px); }
+  .sheet-photo .sheet-body .card-words { padding: 0 52px 0 0; }
+}

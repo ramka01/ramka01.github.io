@@ -1,7 +1,6 @@
 // Two <audio> decks that take turns. Both are unlocked by the first tap, so later chapter changes
 // may start sound without another gesture. iOS ignores element.volume, so every fade runs through
 // Web Audio gain nodes; a low-pass filter dulls the track that is leaving.
-import { isStandIn } from './stand-ins.js';
 
 const CROSS = 2.8;                 // seconds, every change of chapter
 const OPEN = 20000, DULL = 900;    // Hz: filter out of the way, and where a leaving track ends up
@@ -57,8 +56,6 @@ export class Soundtrack extends EventTarget {
     });
     this.#live = this.#decks[0];
     document.addEventListener('visibilitychange', () => this.#visibility());
-    // asked after the page has loaded, so it never competes with the first picture
-    addEventListener('load', () => tracks.forEach(t => isStandIn(t.src).then(yes => { if (yes) { t.sketch = true; this.#tell(); } })));
   }
 
   get track() { return this.tracks[this.index]; }
@@ -189,8 +186,8 @@ export class Soundtrack extends EventTarget {
 
   #session() {
     if (!('mediaSession' in navigator)) return;
-    const { title, artist, sketch } = this.track;
-    navigator.mediaSession.metadata = new MediaMetadata(sketch ? { title: `Набросок в духе ${title || artist}`, artist: 'ramka01' } : { title: title || artist, artist });
+    const { title, artist } = this.track;
+    navigator.mediaSession.metadata = new MediaMetadata({ title, artist });
     navigator.mediaSession.playbackState = this.state === 'playing' ? 'playing' : 'paused';
     if (this.#keys) return;
     this.#keys = true;
