@@ -1,4 +1,4 @@
-import { still, seeded } from './util.js';
+import { still, seeded, HORIZON } from './util.js';
 
 const px = n => n.toFixed(1);
 
@@ -39,14 +39,33 @@ const KINDS = {
     return { time: 168, stop() { ids.forEach(clearTimeout); smear.remove(); clip(to, ''); } };
   },
 
-  // the picture stops, the sound sinks, one flat colour comes up
-  flood(from, to, at) {
-    const hold = at.hold * 1000;
-    const a = to.animate([{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 300, delay: hold, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'both' });
-    return { time: hold + 300, stop: () => a.cancel() };
+  // one flat colour comes up
+  flood(from, to) {
+    const a = to.animate([{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 340, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'both' });
+    return { time: 340, stop: () => a.cancel() };
   },
 
-  dissolve: (from, to) => fade(to, 3000, 'cubic-bezier(.45,0,.4,1)'),
+  // the orange day closes into a sun and goes down behind the water; on the way back it rises
+  sunset(from, to, at) {
+    const back = at.to < at.from, w = innerWidth, h = Math.max(innerHeight, to.offsetHeight), time = back ? 2400 : 3000;
+    const x = w / 2, r = Math.min(w, h) * .105, sea = h * (1 - HORIZON), top = sea - r * 2.5, all = Math.hypot(x, Math.max(top, h - top)) + 4;
+    const sky = document.createElement('div'), sun = document.createElement('div');
+    sky.className = 'sunset'; sun.className = 'sunset-sun';
+    sky.append(sun);
+    (back ? to : from).after(sky);
+    const o = { duration: time, fill: 'both', direction: back ? 'reverse' : 'normal' }, c = (rad, y) => `circle(${rad.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`;
+    const runs = [
+      sky.animate([{ opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1 }], o),
+      sky.animate([{ clipPath: 'inset(0)', easing: 'step-end' }, { clipPath: `inset(0 0 ${(h - sea).toFixed(1)}px)`, offset: .54 }, { clipPath: `inset(0 0 ${(h - sea).toFixed(1)}px)` }], o),
+      sun.animate([{ clipPath: c(all, top) }, { clipPath: c(all, top), offset: .13, easing: 'cubic-bezier(.55,0,.15,1)' }, { clipPath: c(r, top), offset: .54, easing: 'cubic-bezier(.5,0,.75,.8)' }, { clipPath: c(r, sea + r + 2) }], o),
+      sun.animate([{ backgroundColor: '#dd4f0a' }, { backgroundColor: '#e2580f', offset: .5 }, { backgroundColor: '#d9512c' }], o),
+      // the evening waits behind the orange until it is opaque, and its words wait for the sun to clear the sky
+      to.animate([{ opacity: 0, easing: 'step-end' }, { opacity: 1, offset: back ? .88 : .12 }, { opacity: 1 }], { duration: time, fill: 'both' }),
+      (back ? from : to).querySelector('.safe').animate([{ opacity: 0 }, { opacity: 0, offset: .8 }, { opacity: 1 }], o),
+    ];
+    return { time, stop() { runs.forEach(a => a.cancel()); sky.remove(); } };
+  },
+
   soft: (from, to) => fade(to, 420, 'ease-out'),
 };
 

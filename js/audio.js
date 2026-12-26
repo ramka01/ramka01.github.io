@@ -1,9 +1,37 @@
-// Two <audio> decks that take turns. Both are unlocked by the first tap, so later
-// chapter changes may start sound without another gesture.
-// iOS ignores element.volume, so fades run through Web Audio gain nodes.
+// Two <audio> decks that take turns. Both are unlocked by the first tap, so later chapter changes
+// may start sound without another gesture. iOS ignores element.volume, so every fade runs through
+// Web Audio gain nodes; a low-pass filter dulls the track that is leaving.
+import { isStandIn } from './stand-ins.js';
 
-const FADE = { tear: [.05, .02], flood: [.03, .05], dissolve: [3, 3], soft: [.6, .6] };
-const wait = ms => new Promise(r => setTimeout(r, ms));
+const CROSS = 2.8;                 // seconds, every change of chapter
+const OPEN = 20000, DULL = 900;    // Hz: filter out of the way, and where a leaving track ends up
+const wait = sec => new Promise(r => setTimeout(r, sec * 1000));
+
+const rise = (a, b) => k => a + (b - a) * Math.sin(k * Math.PI / 2);  // the two together keep
+const fall = (a, b) => k => b + (a - b) * Math.cos(k * Math.PI / 2);  // the loudness even
+const slide = (a, b) => k => a * (b / a) ** k;                        // frequencies move by ratio
+
+/** An AudioParam that can be turned round halfway. Browsers disagree on what .value says in the
+ *  middle of a ramp, so the current value is worked out from the plan instead. */
+class Knob {
+  #plan = null;
+  constructor(ctx, param, value) { this.ctx = ctx; this.param = param; this.set(value); }
+  get now() {
+    const { t, sec, f } = this.#plan;
+    return f(sec ? Math.min(1, Math.max(0, (this.ctx.currentTime - t) / sec)) : 1);
+  }
+  set(v) {
+    const t = this.ctx.currentTime;
+    this.param.cancelScheduledValues(t); this.param.setValueAtTime(v, t);
+    this.#plan = { t, sec: 0, f: () => v };
+  }
+  glide(to, sec, curve) {
+    const t = this.ctx.currentTime, from = this.now, f = curve(from, to), n = 24;
+    this.param.cancelScheduledValues(t); this.param.setValueAtTime(from, t);
+    for (let i = 1; i <= n; i++) this.param.linearRampToValueAtTime(f(i / n), t + sec * i / n);
+    this.#plan = { t, sec, f };
+  }
+}
 
 function silence() { // a very short silent WAV
   const n = 400, b = new DataView(new ArrayBuffer(44 + n));
@@ -17,7 +45,7 @@ function silence() { // a very short silent WAV
 export class Soundtrack extends EventTarget {
   state = 'locked'; // locked | playing | paused | error
   index = 0;
-  #decks = []; #live = 0; #ctx = null; #run = 0; #resume = false; #keys = false;
+  #decks = []; #live = null; #ctx = null; #run = 0; #resume = false; #lent = false; #keys = false;
 
   constructor(tracks) {
     super();
@@ -27,102 +55,111 @@ export class Soundtrack extends EventTarget {
       a.loop = true; a.preload = 'auto'; a.setAttribute('playsinline', '');
       return { a, src: '', gain: null, low: null };
     });
+    this.#live = this.#decks[0];
     document.addEventListener('visibilitychange', () => this.#visibility());
+    // asked after the page has loaded, so it never competes with the first picture
+    addEventListener('load', () => tracks.forEach(t => isStandIn(t.src).then(yes => { if (yes) { t.sketch = true; this.#tell(); } })));
   }
 
   get track() { return this.tracks[this.index]; }
-  get time() { return this.state === 'playing' ? this.#decks[this.#live].a.currentTime : 0; }
-
-  #set(state) { this.state = state; this.dispatchEvent(new Event('change')); this.#session(); }
+  #other(d) { return this.#decks.find(x => x !== d); }
+  #tell() { this.dispatchEvent(new Event('change')); }
+  #set(state) { this.state = state; this.#tell(); this.#session(); }
 
   /** Must be called synchronously inside a tap, click or key press. */
   unlock() {
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
     try {
-      const C = window.AudioContext || window.webkitAudioContext;
-      this.#ctx = new C();
+      const ctx = this.#ctx = new (window.AudioContext || window.webkitAudioContext)();
       for (const d of this.#decks) {
-        d.low = this.#ctx.createBiquadFilter(); d.low.type = 'lowpass'; d.low.frequency.value = 20000;
-        d.gain = this.#ctx.createGain(); d.gain.gain.value = 0;
-        this.#ctx.createMediaElementSource(d.a).connect(d.low).connect(d.gain).connect(this.#ctx.destination);
+        const low = ctx.createBiquadFilter(), gain = ctx.createGain();
+        low.type = 'lowpass';
+        d.low = new Knob(ctx, low.frequency, OPEN); d.gain = new Knob(ctx, gain.gain, 0);
+        ctx.createMediaElementSource(d.a).connect(low).connect(gain).connect(ctx.destination);
       }
-      this.#ctx.resume();
-    } catch { // no Web Audio: tracks still switch, only without fades
+      ctx.resume();
+    } catch { // no Web Audio: tracks still change with the chapters, only without fades
+      this.#ctx = null;
       for (const d of this.#decks) d.gain = d.low = null;
     }
-    const spare = this.#decks[1 - this.#live];
-    spare.a.src = silence(); spare.src = '';
+    const spare = this.#other(this.#live);
+    spare.a.src = silence();
     spare.a.play().then(() => { if (!spare.src) spare.a.pause(); }).catch(() => {});
-    const d = this.#decks[this.#live];
-    this.#load(d, this.index);
-    this.#start(d, 1.2);
+    this.#load(this.#live, this.index);
+    this.#start(this.#live, 1.2, ++this.#run);
   }
 
   toggle() {
     if (this.state === 'locked') return this.unlock();
     if (this.state === 'playing') return this.pause();
     this.#ctx?.resume();
-    const d = this.#decks[this.#live];
-    if (this.state === 'error') d.src = '';
-    this.#load(d, this.index);
-    this.#start(d, .25);
+    if (this.state === 'error') this.#live.src = '';
+    this.#load(this.#live, this.index);
+    this.#start(this.#live, .3, ++this.#run);
   }
 
   pause() {
     const run = ++this.#run;
     this.#set('paused');
-    for (const d of this.#decks) this.#ramp(d, 0, .18);
+    for (const d of this.#decks) d.gain?.glide(0, .18, fall);
     setTimeout(() => { if (run === this.#run) this.#decks.forEach(d => d.a.pause()); }, this.#ctx ? 200 : 0);
   }
 
-  /** Change to the track of another chapter. A paused player stays paused. */
-  async go(index, kind = 'soft', hold = 0) {
+  /** A video with sound asks for silence. The music comes back only if it was playing. */
+  lend() { this.#lent = this.state === 'playing'; if (this.#lent) this.pause(); }
+  takeBack() { if (this.#lent && this.state === 'paused') this.toggle(); this.#lent = false; }
+
+  /** Cross over to the track of another chapter. A paused player stays paused. */
+  async go(index) {
     if (index === this.index) return;
     this.index = index;
     const run = ++this.#run;
-    if (this.state !== 'playing') {
-      this.dispatchEvent(new Event('change'));
-      return;
-    }
-    const [out, inn] = FADE[kind];
-    const old = this.#decks[this.#live], next = this.#decks[this.#live = 1 - this.#live];
-    this.#ramp(next, 0, 0);
-    this.#load(next, index);
-    if (next.a.currentTime > .1) next.a.currentTime = 0;
+    if (this.state === 'locked' || this.state === 'paused') return this.#tell();
+    const sounding = d => !!d.src && !d.a.paused, level = d => sounding(d) ? d.gain?.now ?? 1 : 0;
+    // turned back in the middle of a change: that deck is still playing, so it simply comes up again.
+    // Otherwise the new track takes the quieter deck
+    const same = this.#decks.find(d => sounding(d) && d.src === this.track.src);
+    const next = same ?? (level(this.#decks[0]) < level(this.#decks[1]) ? this.#decks[0] : this.#decks[1]);
+    this.#live = next;
     this.#set('playing');
-    if (hold) { // muffle, then silence, then the new track
-      this.#muffle(old, hold * .8);
-      await wait(hold * 1000);
-      if (run !== this.#run) return;
+    if (!same) {
+      if (level(next) > .02 && next.gain) {
+        next.gain.glide(0, .08, fall);
+        await wait(.09);
+        if (run !== this.#run) return;
+      }
+      next.gain?.set(0); next.low?.set(OPEN);
+      this.#load(next, index);
     }
-    if (await this.#start(next, inn, run, () => this.#ramp(old, 0, out))) {
-      await wait(out * 1000 + 60);
-      if (this.#decks[this.#live] !== old) { old.a.pause(); this.#clear(old); if (run === this.#run) this.prepare(this.index + 1); }
+    const old = this.#other(next);
+    if (await this.#start(next, CROSS, run, old)) {
+      await wait(this.#ctx ? CROSS + .1 : 0);
+      if (this.#live !== old && this.state === 'playing' && !old.a.paused) { old.a.pause(); old.low?.set(OPEN); }
+      if (run === this.#run) this.prepare(this.index + 1);
     }
   }
 
   /** Put the next chapter's track on the idle deck. */
   prepare(index) {
-    if (this.state !== 'playing' || !this.tracks[index]) return;
-    const d = this.#decks[1 - this.#live];
-    if (d.a.paused || !d.src) this.#load(d, index);
+    const d = this.#other(this.#live);
+    if (this.state === 'playing' && this.tracks[index] && (d.a.paused || !d.src)) this.#load(d, index);
   }
 
   #load(d, index) {
     const { src } = this.tracks[index];
-    if (d.src !== src) { d.src = src; d.a.src = src; } else if (d !== this.#decks[this.#live] || d.a.ended) d.a.currentTime = 0;
+    if (d.src !== src) { d.src = src; d.a.src = src; } else if (d !== this.#live || d.a.ended) d.a.currentTime = 0;
   }
 
-  async #start(d, fade, run = ++this.#run, onSound) {
-    this.#clear(d);
+  /** Bring a deck up. With `old` the other one leaves at the same pace, otherwise it just stops. */
+  async #start(d, sec, run, old) {
     try {
       if (this.state !== 'playing') this.#set('playing');
       await d.a.play();
-      if (run !== this.#run) { if (d !== this.#decks[this.#live] || this.state !== 'playing') d.a.pause(); return false; }
-      onSound?.();
-      this.#ramp(d, 1, fade);
-      if (!onSound) this.#rest(d);
-      if (d === this.#decks[this.#live] && !onSound) setTimeout(() => run === this.#run && this.prepare(this.index + 1), 1500);
+      if (run !== this.#run) { if (d !== this.#live || this.state !== 'playing') d.a.pause(); return false; }
+      d.low?.glide(OPEN, .5, slide);
+      d.gain ? d.gain.glide(1, sec, rise) : d.a.volume = 1;
+      if (old) { old.gain?.glide(0, sec, fall); old.low?.glide(DULL, sec, slide); }
+      else { this.#rest(d); setTimeout(() => run === this.#run && this.prepare(this.index + 1), 1500); }
       return true;
     } catch (e) {
       if (run !== this.#run || e.name === 'AbortError') return false;
@@ -134,30 +171,10 @@ export class Soundtrack extends EventTarget {
 
   /** Silence and stop the other deck. */
   #rest(d) {
-    const other = this.#decks.find(x => x !== d);
+    const other = this.#other(d);
     if (!other.src) return; // still being unlocked
-    this.#ramp(other, 0, 0);
+    other.gain?.set(0);
     other.a.pause();
-  }
-
-  #ramp(d, to, sec) {
-    if (!d.gain) { d.a.volume = to; return; }
-    const g = d.gain.gain, t = this.#ctx.currentTime, v = g.value;
-    g.cancelScheduledValues(t);
-    if (!sec) return void g.setValueAtTime(to, t);
-    g.setValueAtTime(v, t); g.linearRampToValueAtTime(to, t + sec);
-  }
-
-  #muffle(d, sec) {
-    if (!d.low) return;
-    const f = d.low.frequency, t = this.#ctx.currentTime;
-    f.cancelScheduledValues(t); f.setValueAtTime(9000, t); f.exponentialRampToValueAtTime(180, t + sec);
-  }
-
-  #clear(d) {
-    if (!d.low) return;
-    const f = d.low.frequency, t = this.#ctx.currentTime;
-    f.cancelScheduledValues(t); f.setValueAtTime(20000, t);
   }
 
   #visibility() {
@@ -172,8 +189,8 @@ export class Soundtrack extends EventTarget {
 
   #session() {
     if (!('mediaSession' in navigator)) return;
-    const t = this.track;
-    navigator.mediaSession.metadata = new MediaMetadata({ title: `${t.title} ${t.href ? t.note : ''}`.trim(), artist: 'Рамазан' });
+    const { title, artist, sketch } = this.track;
+    navigator.mediaSession.metadata = new MediaMetadata(sketch ? { title: `Набросок в духе ${title || artist}`, artist: 'ramka01' } : { title: title || artist, artist });
     navigator.mediaSession.playbackState = this.state === 'playing' ? 'playing' : 'paused';
     if (this.#keys) return;
     this.#keys = true;

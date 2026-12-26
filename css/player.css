@@ -5,7 +5,6 @@
 .js .player { display: flex; }
 .player[data-chapter="2"] { --ink: #fff; --tint: rgb(28 16 62 / .50); --rim: rgb(255 170 215 / .80); --low: rgb(30 220 205 / .50); }
 .player[data-chapter="3"] { --ink: #1b0c02; --tint: rgb(255 190 140 / .46); --rim: rgb(255 244 230 / .90); --low: rgb(120 30 0 / .30); }
-body:has(.is-night.is-on) .player[data-chapter="3"] { --ink: #fff; --tint: rgb(60 84 190 / .40); --rim: rgb(200 215 255 / .75); --low: rgb(4 10 50 / .50); }
 .player[data-chapter="4"] { --ink: #14222d; --tint: rgb(232 238 240 / .44); --rim: rgb(255 255 255 / .80); --low: rgb(30 50 66 / .30); }
 
 .player-glass {
@@ -35,13 +34,14 @@ body:has(.is-night.is-on) .player[data-chapter="3"] { --ink: #fff; --tint: rgb(6
 .player:not([data-state="locked"]) .player-invite { display: none; }
 .player:not([data-state="locked"]) .player-toggle { padding-right: 12px; min-width: 54px; }
 
-.player-track { display: grid; width: 184px; line-height: 1.25; font-size: 13px; }
+.player-track { display: grid; align-content: center; width: 184px; line-height: 1.25; font-size: 13px; }
 .player[data-state="locked"] .player-track { display: none; }
-.player-title, .player-note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.player-note { font-weight: 700; font-size: 15px; }
-.player-note a { text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
-.player-note a:hover { text-decoration-color: currentColor; }
-.player-note a:focus-visible { outline-offset: -2px; }
+.player-artist:empty { display: none; }
+.player-artist, .player-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player-title { font-weight: 700; font-size: 15px; }
+.player-title a { text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.player-title a:hover { text-decoration-color: currentColor; }
+.player-title a:focus-visible { outline-offset: -2px; }
 
 .player-chapters { display: flex; padding: 0 14px 0 6px; }
 .player-chapters button { width: 28px; height: 44px; display: grid; place-items: center; }
@@ -50,7 +50,8 @@ body:has(.is-night.is-on) .player[data-chapter="3"] { --ink: #fff; --tint: rgb(6
 .player-chapters [aria-current] span { height: 24px; opacity: 1; }
 .player-chapters button:focus-visible { outline-offset: -4px; }
 @media (max-width: 430px) {
-  .player-track { width: 150px; }
+  .player-track { width: min(184px, 100vw - 206px); }
   .player-chapters { padding-right: 10px; padding-left: 0; }
 }
+@media (max-width: 374px) { .player-title { font-size: 14px; letter-spacing: -.02em; } }
 @media (prefers-reduced-transparency: reduce) { .player { --tint: rgb(255 255 255 / .94) !important; --ink: #0d1626 !important; } }

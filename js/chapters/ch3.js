@@ -1,28 +1,36 @@
-import { $, el, clamp, seeded } from '../util.js';
-import { frames, tracks } from '../content.js';
-import { scribble } from '../scribble.js';
+import { $, el, clamp, seeded, still } from '../util.js';
+import { frames } from '../content.js';
+import { doodle, margins } from '../doodle.js';
 
-export function ch3(section, { sound, seek }) {
-  const stage = $('.stage', section), stack = $('.ch3-stack', section), sheet = $('.ch3-sheet', section);
+export function ch3(section, { seek }) {
+  const stage = $('.stage', section), stack = $('.ch3-stack', section), sheet = $('.ch3-sheet', section), reel = el('div', { className: 'ch3-reel' });
   const N = frames.length, r = seeded(41);
-  let i = -1, on = false, p = 0, timer = 0, asked = false;
+  let i = -1, on = false, asked = false;
+
+  // viewfinder corners, "35mm", a cross, stars and an arrow towards the prints
+  const marks = margins(['corner', 'corner', 'corner', 'corner', 'mm35', 'arrow', 'cross', 'star', 'tiny', 'tiny'], 23);
+  stage.prepend(marks);
 
   const prints = frames.map((f, k) => {
-    const li = el('li', {}, el('img', { alt: f.alt, draggable: false, width: 1500, height: 1000 }));
-    li.style.setProperty('--r', `${((r() - .5) * 7).toFixed(2)}deg`);
+    const img = el('img', { alt: f.alt, draggable: false });
+    const li = el('li', {}, img, ' ', el('p', {}, el('span', { textContent: f.caption }), ' ', el('small', { textContent: `${k + 1}/${N}` })));
+    // a print keeps the proportions of its photo
+    img.addEventListener('load', () => li.style.setProperty('--a', (img.naturalWidth / img.naturalHeight).toFixed(4)));
+    li.style.setProperty('--r', `${((r() - .5) * 6).toFixed(2)}deg`);
     li.style.setProperty('--x', `${((r() - .5) * 5).toFixed(2)}%`);
-    li.style.setProperty('--y', `${((r() - .5) * 5).toFixed(2)}%`);
+    li.style.setProperty('--y', `${((r() - .5) * 3).toFixed(2)}%`);
     li.style.zIndex = N - k;
     stack.append(li);
     return li;
   });
-  const mark = scribble('ring', 9);
+  const mark = doodle('ring', '', 9);
   const cells = frames.map((f, k) => {
-    const b = el('button', { type: 'button', onclick: () => at(k) }, el('img', { alt: '', draggable: false }));
-    b.setAttribute('aria-label', `Кадр ${k + 1}: ${f.alt}`);
-    sheet.append(b);
+    const b = el('button', { type: 'button', onclick: () => at(k) }, el('img', { alt: '', draggable: false, width: 240, height: 320 }));
+    b.setAttribute('aria-label', `Кадр ${k + 1}: ${f.caption}`);
+    reel.append(b);
     return b;
   });
+  sheet.append(reel);
 
   // scroll is the only source of truth: hands and the contact sheet just move it
   const at = k => seek((clamp(k, 0, N - 1) + .5) / N);
@@ -39,10 +47,12 @@ export function ch3(section, { sound, seek }) {
     });
     cells.forEach((c, j) => j === k ? c.setAttribute('aria-current', 'true') : c.removeAttribute('aria-current'));
     cells[k].append(mark);
+    follow();
   }
-  const mood = () => { // halfway through, or when the track breaks, day becomes night
-    const cut = tracks[2].switchAt;
-    stage.classList.toggle('is-night', p >= .5 || (cut && sound.index === 2 && sound.time >= cut));
+  // on a phone the strip is one long row and keeps the current frame in the middle
+  const follow = (behavior = on && !still.matches ? 'smooth' : 'instant') => {
+    const c = cells[i];
+    if (sheet.scrollWidth > sheet.clientWidth) sheet.scrollTo({ left: c.offsetLeft + c.offsetWidth / 2 - sheet.clientWidth / 2, behavior });
   };
 
   let id = null, x0 = 0, dx = 0;
@@ -70,17 +80,28 @@ export function ch3(section, { sound, seek }) {
     if (e.key === 'ArrowLeft') at(i - 1);
   });
 
+  // the film strip and the first prints come early, the rest of the roll once the chapter opens
+  const load = (from, to) => frames.slice(from, to).forEach((f, k) => { const img = $('img', prints[from + k]); if (!img.src) { img.style.backgroundImage = `url("${f.thumb}")`; img.src = f.src; } });
   const preload = () => {
     if (asked) return;
     asked = true;
-    frames.forEach((f, k) => { $('img', prints[k]).src = f.src; $('img', cells[k]).src = f.src; });
+    frames.forEach((f, k) => { $('img', cells[k]).src = f.thumb; });
+    load(0, 3);
   };
   show(0);
 
+  let set = 0;
   return {
     section, stage, preload,
-    enter() { on = true; preload(); timer = setInterval(mood, 120); stage.classList.remove('is-set'); setTimeout(() => stage.classList.add('is-set'), 900); },
-    leave() { on = false; clearInterval(timer); },
-    progress(v) { p = v; show(Math.min(N - 1, Math.floor(v * N))); mood(); },
+    enter() {
+      on = true; preload(); load(0, N);
+      stage.classList.remove('is-set');
+      set = setTimeout(() => { stage.classList.add('is-set'); marks.classList.add('is-drawn'); follow('instant'); }, 480);
+    },
+    leave() { on = false; clearTimeout(set); marks.classList.remove('is-drawn'); },
+    progress(v) {
+      show(Math.min(N - 1, Math.floor(v * N)));
+      stage.style.setProperty('--dusk', clamp((v - .45) / .55).toFixed(3)); // the orange burns down towards the evening
+    },
   };
 }

@@ -15,11 +15,10 @@ vec2 uv(vec2 p,vec4 r){return (p-r.xy)/r.zw;}
 float inside(vec2 u){vec2 s=step(0.,u)*step(u,vec2(1.));return s.x*s.y;}
 vec3 scene(vec2 p){
   vec2 u=uv(cam(p,.2),uBg);
-  float d=texture2D(tBgD,u).r;
-  u=uv(cam(p,mix(.06,.46,d)),uBg);
-  vec3 c=mix(vec3(1.),texture2D(tBg,u).rgb,inside(u));
+  float d=texture2D(tBgD,u).r,y=p.y/uRes.y;
+  vec3 c=texture2D(tBg,uv(cam(p,mix(.06,.46,d)),uBg)).rgb;
   float m=vn(p/uRes.y*vec2(2.2,5.)+vec2(uTime*.035,0.))*.65+vn(p/uRes.y*vec2(5.,11.)-vec2(uTime*.05,0.))*.35;
-  c=mix(c,vec3(1.),smoothstep(.38,.85,m)*.55*smoothstep(.25,.75,p.y/uRes.y));
+  c=mix(c,vec3(1.),smoothstep(.45,.9,m)*.34*smoothstep(.5,.78,y));
   u=uv(cam(p,.55)-vec2(0.,-uDolly*uRes.y*.10),uTi);
   vec4 t=texture2D(tTi,u)*inside(u);
   c=c*(1.-t.a)+t.rgb;
@@ -28,7 +27,8 @@ vec3 scene(vec2 p){
   u=uv(cam(p,.86+.34*fd),uFi);
   vec4 f=texture2D(tFi,u)*inside(u);
   person=f.a;
-  return c*(1.-f.a)+f.rgb;
+  c=c*(1.-f.a)+f.rgb;
+  return mix(c,vec3(1.),smoothstep(.79,.965,y+(m-.5)*.09));
 }
 float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 void main(){
@@ -54,7 +54,7 @@ void main(){
     float sd=box(q-vec2(0.,9.),uLens.zw,R);
     c*=1.-.17*uOn*exp(-max(sd,0.)*.075)*smoothstep(0.,1.5,d);
   }
-  gl_FragColor=vec4(c,1.);
+  gl_FragColor=vec4(c+(h21(gl_FragCoord.xy)-.5)*.016,1.);
 }`;
 
 const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });

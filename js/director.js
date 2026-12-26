@@ -3,13 +3,13 @@
 import { clamp } from './util.js';
 import { play } from './transitions.js';
 
-const KINDS = ['tear', 'flood', 'dissolve'];
+const KINDS = ['tear', 'flood', 'sunset'];
 
 export class Director {
   index = -1;
   #stop = null; #y = 0; #t = 0; #raf = 0; #calm = 0;
 
-  /** acts: [{ section, stage, enter, leave, preload, progress, freeze }] */
+  /** acts: [{ section, stage, enter, part, leave, preload, progress }] */
   constructor(acts, onChapter) {
     this.acts = acts;
     this.onChapter = onChapter;
@@ -42,15 +42,13 @@ export class Director {
     this.#stop?.();
     this.#stop = null;
     this.acts.forEach((act, k) => { if (k !== from && k !== to && act.on) this.#off(act); });
-    if (!b.on) { b.on = true; b.stage.classList.add('is-on'); b.enter?.(); }
-
     const fast = speed > 9 || Math.abs(to - from) > 1;
     const kind = !a ? 'none' : fast ? 'soft' : KINDS[Math.min(from, to)];
-    const detail = { from, to, kind, hold: kind === 'flood' && to > from ? .42 : 0, fast };
-    this.onChapter(detail);
+    if (!b.on) { b.on = true; b.stage.classList.add('is-on'); b.enter?.(kind); }
+    this.onChapter({ from, to, fast });
     if (a) {
-      if (to > from) a.freeze?.(kind);
-      this.#stop = play(kind, a.stage, b.stage, detail, () => { this.#stop = null; this.#off(a); });
+      a.part?.(kind);
+      this.#stop = play(kind, a.stage, b.stage, { from, to }, () => { this.#stop = null; this.#off(a); });
     }
     clearTimeout(this.#calm);
     this.#calm = setTimeout(() => { this.acts[to].preload?.(); this.acts[to + 1]?.preload?.(); }, a ? 700 : 3500);

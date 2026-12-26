@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Рамазан</title>
-  <meta name="description" content="Рамазан. Горы, анимация, музыка и код. Фильм в четырёх главах, лучше со звуком.">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Рамазан. Горы, кот, музыка, эдиты и код. Фильм в четырёх главах, лучше со звуком.">
+  <meta name="theme-color" content="#3f79c4">
   <meta property="og:title" content="Рамазан">
   <meta property="og:description" content="Фильм в четырёх главах, лучше со звуком.">
   <meta property="og:type" content="website">
@@ -30,13 +30,13 @@
   <section class="chapter ch1" id="gory" aria-label="Глава первая: горы">
     <div class="stage">
       <div class="portrait">
-        <img class="portrait-back" src="assets/img/portrait/mountains.webp" width="2000" height="1500" alt="">
+        <img class="portrait-back" src="assets/img/portrait/mountains.webp" width="2080" height="1472" alt="">
         <h1 class="portrait-title">Рамазан</h1>
-        <img class="portrait-front" src="assets/img/portrait/figure.webp" width="1200" height="1300" alt="Человек в красной куртке стоит спиной и смотрит на заснеженные горы" fetchpriority="high">
+        <img class="portrait-front" src="assets/img/portrait/figure.webp" width="1134" height="1644" alt="Рамазан в зелёной куртке с капюшоном, белой кепке и чёрной перчатке на вершине, спереди табличка «Пик Чимбулачка, 3.450 м»" fetchpriority="high">
         <canvas class="portrait-gl" aria-hidden="true"></canvas>
       </div>
       <div class="ch1-words safe">
-        <p>Привет, заходи.<br>Со звуком лучше.</p>
+        <p>Привет, заходи. <br>Со звуком лучше.</p>
         <button class="ch1-tilt" type="button" hidden>Включить наклон</button>
       </div>
     </div>
@@ -49,7 +49,7 @@
       </div>
       <div class="safe">
         <header class="ch2-head">
-          <h2>Вот из чего<br>я состою</h2>
+          <h2>Вот из чего <br>я состою</h2>
           <p>Хватай, бросай, переворачивай.</p>
         </header>
         <div class="ch2-scrim"></div>
@@ -62,7 +62,10 @@
   <section class="chapter ch3" id="kadry" aria-label="Глава третья: кадры">
     <div class="stage">
       <div class="safe">
-        <h2>Кадры без подписей</h2>
+        <header class="ch3-head">
+          <h2>Вечер, горы, <br>кот и я</h2>
+          <p>Тяни верхний кадр или листай плёнку.</p>
+        </header>
         <ol class="ch3-stack"></ol>
         <div class="ch3-sheet" role="group" aria-label="Все кадры"></div>
       </div>
@@ -74,7 +77,7 @@
       <canvas class="ch4-water" aria-hidden="true"></canvas>
       <div class="ch4-light"></div>
       <div class="safe">
-        <h2>Вот и всё.<br>Спасибо, что ты здесь.</h2>
+        <h2>Вот и всё. <br>Спасибо, что ты здесь.</h2>
         <ul class="ch4-links"></ul>
       </div>
     </div>
@@ -89,8 +92,8 @@
       <span class="player-invite">Включить звук</span>
     </button>
     <div class="player-track">
+      <span class="player-artist"></span>
       <span class="player-title"></span>
-      <span class="player-note"></span>
     </div>
     <nav class="player-chapters" aria-label="Главы"></nav>
   </div>

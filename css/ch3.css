@@ -1,44 +1,90 @@
-.ch3 .stage { background: #ff6a13; color: #1b0c02; --ring: #d3121b; }
-.ch3 .stage.is-night { background: #15246b; color: #fff; --ring: #ff6a13; }
-.js .ch3 .safe { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto; gap: 0 clamp(20px, 4vw, 70px); }
-.ch3 h2 { grid-area: 1 / 1 / 2 / 2; font-size: clamp(18px, 1.5vw, 23px); font-weight: 600; letter-spacing: -.015em; }
+.ch3 .stage { background: #ff6a13; color: #1b0c02; --ring: #c8101a; --paper: #fdf6ea; --marker: #ffe6c4; }
+/* the orange burns down towards the evening as the roll goes on */
+.ch3 .stage::before { content: ""; position: absolute; inset: 0; background: #dd4f0a; opacity: var(--dusk, 0); }
+.js .ch3 .safe { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, min(46vw, 80svh)) minmax(0, 1fr); column-gap: clamp(18px, 2.6vw, 50px); }
 
-.ch3-stack { grid-area: 2 / 1; position: relative; place-self: center; width: min(100%, 118svh - 230px, 1050px); aspect-ratio: 3 / 2; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.ch3-head { align-self: start; }
+.ch3 h2 { font-size: clamp(30px, 3.5vw, 68px); font-weight: 800; line-height: 1; letter-spacing: -.045em; }
+.ch3-head p { margin-top: 1em; max-width: 13em; font-size: clamp(16px, 1.3vw, 21px); font-weight: 500; line-height: 1.35; }
+
 /* one flat colour first, then everything lands at once */
 .js .ch3 .safe { visibility: hidden; }
 .js .is-on.is-set .safe { visibility: inherit; }
-.ch3-stack li { position: absolute; inset: 0; margin: auto; width: 100%; height: 100%; padding: 1.7%; background: #fdfcf8; box-shadow: 0 1px 2px rgb(30 8 0 / .35), 0 14px 34px rgb(40 10 0 / .24);
+
+/* a pile of prints, each with the proportions of its own photo */
+.ch3-stack { grid-area: 1 / 2; position: relative; container-type: size; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.ch3-stack li {
+  --edge: clamp(9px, 2.5cqmin, 18px); --strip: clamp(44px, 8.6cqh, 66px);
+  --iw: min(95cqw - 2 * var(--edge), (95cqh - var(--edge) - var(--strip)) * var(--a, .75));
+  position: absolute; inset: 0; margin: auto; width: fit-content; height: fit-content; padding: var(--edge) var(--edge) 0; background: var(--paper);
+  box-shadow: 0 1px 2px rgb(50 12 0 / .35), 0 14px 34px rgb(70 16 0 / .26);
   transform: translate(calc(var(--x) + var(--drag, 0px)), var(--y)) rotate(calc(var(--r) + var(--drag, 0px) / 1px * .012deg)); transition: transform .2s cubic-bezier(.2, .7, .3, 1), visibility 0s .2s; }
-/* browsers without unit division in calc() */
+/* browsers without unit division in calc(), then without container units */
 @supports not (rotate: calc(1px / 1px * 1deg)) { .ch3-stack li { transform: translate(calc(var(--x) + var(--drag, 0px)), var(--y)) rotate(var(--r)); } }
+@supports not (width: 1cqw) { .ch3-stack li { --edge: 12px; --strip: 48px; --iw: min(64vw, 38vh); } }
 .ch3-stack li.is-held { transition: none; cursor: grabbing; }
 .ch3-stack li.is-gone { transform: translate(calc(120vw * var(--out, -1)), -4%) rotate(calc(16deg * var(--out, -1))); visibility: hidden; }
 .ch3-stack li.is-deep { visibility: hidden; }
-.ch3-stack img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+.ch3-stack img { width: var(--iw); height: calc(var(--iw) / var(--a, .75)); object-fit: cover; background: #e7cfae center / cover; pointer-events: none; -webkit-user-drag: none; }
+.ch3-stack p { width: var(--iw); height: var(--strip); display: flex; align-items: center; justify-content: space-between; gap: 1em; font-size: clamp(14px, 2.4cqh, 19px); font-weight: 500; line-height: 1.2; letter-spacing: -.01em; text-wrap: balance; }
+.ch3-stack small { flex: none; font-size: .82em; color: #8a5a35; font-variant-numeric: tabular-nums; }
 
-/* contact sheet: a strip of negatives with the chosen frame circled in grease pencil */
-.ch3-sheet { grid-area: 1 / 2 / 3 / 3; align-self: center; display: grid; gap: 5px; padding: 8px 17px; background: #0c0908; position: relative; }
-.ch3-sheet::before, .ch3-sheet::after { content: ""; position: absolute; top: 0; bottom: 0; width: 7px; background: repeating-linear-gradient(#f6e9d8 0 6px, transparent 6px 13px); opacity: .85; }
-.ch3-sheet::before { left: 5px; } .ch3-sheet::after { right: 5px; }
-.ch3-sheet button { position: relative; width: clamp(66px, 11.2svh - 14px, 104px); aspect-ratio: 3 / 2; }
-.ch3-sheet img { width: 100%; height: 100%; object-fit: cover; }
-.ch3-sheet .scribble { position: absolute; inset: -9% -7%; z-index: 1; color: var(--ring); pointer-events: none; }
-.ch3-sheet .scribble path { animation: none; stroke-width: 4px; }
-.ch3-sheet .scribble path:first-child { opacity: 1; }
-.ch3-sheet button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; z-index: 2; }
+/* contact sheet: two strips of negatives, the chosen frame circled in grease pencil */
+.ch3-sheet { grid-area: 1 / 3; place-self: center end; --film: #0c0908; --hole: rgb(246 233 216 / .85); --cell: clamp(40px, min(6.3vw, (100svh - var(--pad) - var(--dock) - 52px) / 5 * .75), 94px); }
+.ch3-reel { position: relative; display: grid; grid: repeat(5, auto) / auto-flow auto; gap: 6px 36px; padding: 9px 16px;
+  background: repeating-linear-gradient(var(--hole) 0 6px, transparent 6px 13px) 5px 0 / 6px 100%, repeating-linear-gradient(var(--hole) 0 6px, transparent 6px 13px) calc(50% - 10px) 0 / 6px 100%,
+    repeating-linear-gradient(var(--hole) 0 6px, transparent 6px 13px) calc(50% + 10px) 0 / 6px 100%, repeating-linear-gradient(var(--hole) 0 6px, transparent 6px 13px) calc(100% - 5px) 0 / 6px 100%,
+    linear-gradient(90deg, var(--film) calc(50% - 2.5px), transparent calc(50% - 2.5px) calc(50% + 2.5px), var(--film) calc(50% + 2.5px)); background-repeat: no-repeat; }
+.ch3-reel button { position: relative; width: var(--cell); aspect-ratio: 3 / 4; }
+.ch3-reel img { width: 100%; height: 100%; object-fit: cover; }
+.ch3-reel .doodle { inset: -7% -9%; z-index: 1; color: var(--ring); }
+.ch3-reel .doodle path { stroke-width: 4px; }
+.ch3-reel button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; z-index: 2; }
+
+/* marker: viewfinder corners, the film format, and an arrow to the prints */
+.ch3 .margins { color: var(--marker); }
+.ch3 .margins .doodle { --s: 4.4; }
+.ch3 .halo { display: none; } /* a marker does not glow */
+.ch3 .margins .doodle g { animation-duration: 1s; }
+.ch3 .margins .doodle g:nth-child(2) { animation-delay: -.33s; }
+.ch3 .margins .doodle g:nth-child(3) { animation-delay: -.66s; }
+.ch3 :is(.d1, .d2, .d3, .d4) { width: 3.3vw; }
+.ch3 .d1 { left: 1.1vw; top: 1.1vw; }
+.ch3 .d2 { right: 1.1vw; top: 1.1vw; --r: 90deg; }
+.ch3 .d3 { right: 1.1vw; bottom: 1.1vw; --r: 180deg; }
+.ch3 .d4 { left: 1.1vw; bottom: 1.1vw; --r: 270deg; }
+.ch3 .margins .d5 { left: calc(var(--pad) + .4vw); bottom: 5.4vw; width: 7.6vw; --s: 3.6; }
+.ch3 .margins .d6 { left: calc(var(--pad) + 13vw); top: 45vh; width: 6.6vw; --r: 6deg; }
+.ch3 .margins .d7 { left: calc(var(--pad) + 1vw); top: 47vh; width: 1.5vw; --s: 11; }
+.ch3 .margins .d8 { left: calc(var(--pad) + 6.6vw); top: 60vh; width: 2.7vw; --s: 6; --r: -10deg; }
+.ch3 .margins .d9 { left: calc(var(--pad) + 15.6vw); bottom: 15vh; width: 1.5vw; --s: 11; }
+.ch3 .margins .d10 { right: 26vw; top: 2.4vw; width: 1.3vw; --s: 12; --r: 30deg; }
 
 @media (max-aspect-ratio: 1/1) {
-  .js .ch3 .safe { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); row-gap: 14px; }
-  .ch3-stack { grid-area: 2 / 1; width: min(100%, .8 * (100svh - 33vw - 230px)); aspect-ratio: 4 / 5; }
-  .ch3-sheet { grid-area: 3 / 1; align-self: end; margin: 0 calc(var(--pad) * -1); grid-template-columns: repeat(4, 1fr); padding: 15px 10px; }
-  .ch3-sheet button { width: 100%; }
-  .ch3-sheet::before, .ch3-sheet::after { left: 0; right: 0; width: auto; height: 6px; bottom: auto; background: repeating-linear-gradient(90deg, #f6e9d8 0 6px, transparent 6px 13px); }
-  .ch3-sheet::before { top: 4px; } .ch3-sheet::after { top: auto; bottom: 4px; }
+  .js .ch3 .safe { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); row-gap: clamp(10px, 2svh, 26px); }
+  .ch3 h2 { font-size: clamp(25px, 6.9vw, 60px); }
+  .ch3 h2 br { display: none; }
+  .ch3-head p { margin-top: .45em; max-width: none; font-size: clamp(15px, 2.4vw, 21px); }
+  .ch3-stack { grid-area: 2 / 1; }
+  /* the film becomes one long strip that follows the pile */
+  .ch3-sheet { grid-area: 3 / 1; place-self: auto; margin: 0 calc(var(--pad) * -1); --cell: clamp(48px, 8.6svh, 96px); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: var(--film); }
+  .ch3-sheet::-webkit-scrollbar { display: none; }
+  .ch3-reel { grid: auto / auto-flow auto; gap: 6px; width: max-content; min-width: 100%; justify-content: center; padding: 14px 10px;
+    background: repeating-linear-gradient(90deg, var(--hole) 0 6px, transparent 6px 13px) 0 4px / 100% 6px, repeating-linear-gradient(90deg, var(--hole) 0 6px, transparent 6px 13px) 0 calc(100% - 4px) / 100% 6px; background-repeat: no-repeat; }
+  /* phones keep the viewfinder and a star */
+  .ch3 .margins :is(.d3, .d4, .d5, .d6, .d7, .d8, .d9) { display: none; }
+  .ch3 :is(.d1, .d2) { width: 20px; }
+  .ch3 .d1 { left: 7px; top: 7px; } .ch3 .d2 { right: 7px; top: 7px; }
+  .ch3 .margins .d10 { right: 34px; top: 30px; width: 15px; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
-  .ch3-stack { width: min(100%, 118svh - 168px); }
-  .ch3-sheet { grid-template-columns: 1fr 1fr; }
-  .ch3-sheet button { width: clamp(60px, 25svh - 26px, 96px); }
+  .ch3 h2 { font-size: 25px; }
+  .ch3-head p { font-size: 15px; }
+  .ch3 .margins :is(.d5, .d6, .d7, .d8, .d9) { display: none; }
+  .ch3-stack li { --strip: 38px; }
+  .ch3-stack p { font-size: 13px; }
+  .ch3-reel { gap: 3px 34px; padding: 4px 15px; }
+  .ch3-sheet { --cell: calc((100svh - var(--pad) - var(--dock) - 20px) / 5 * .75); }
 }
 @media (prefers-reduced-motion: reduce) { .ch3-stack li { transition: none; } }
-html:not(.js) .ch3 .stage { min-height: 0; } html:not(.js) :is(.ch3-stack, .ch3-sheet) { display: none; }
+html:not(.js) .ch3 .stage { min-height: 0; } html:not(.js) :is(.ch3-stack, .ch3-sheet, .ch3-head p) { display: none; }

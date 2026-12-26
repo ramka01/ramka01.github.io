@@ -1,11 +1,39 @@
 .ch4 .stage { background: linear-gradient(#90a5b1, #dbd5cc 63%, #5b7180 64%, #34495a); color: #14222d; }
 .ch4-water { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* pencil on the evening sky: still drawings that only breathe */
+.is-calm { color: #f6f3ea; }
+.is-calm .doodle { opacity: .3; animation: breathe 7.5s ease-in-out calc(var(--i) * -2.1s) infinite; }
+.is-calm .doodle path { stroke-dasharray: none; stroke-dashoffset: 0; }
+.is-calm .doodle g { animation: none; }
+.is-calm .doodle g:first-child { opacity: 1; }
+@keyframes breathe { 0%, 100% { opacity: .3; transform: none; } 50% { opacity: .92; transform: translateY(-.4vh) scale(1.035); } }
+.ch4 .d1 { right: 7vw; top: 9vh; width: 5.2vw; --s: 2.4; --r: 14deg; }
+.ch4 .d2 { right: 16.5vw; top: 7vh; width: 1.7vw; --s: 5; --r: 8deg; }
+.ch4 .d3 { right: 4.4vw; top: 27vh; width: 1vw; --s: 8; }
+.ch4 .d4 { right: 20.5vw; top: 19vh; width: .8vw; --s: 9; --r: 20deg; }
+.ch4 .d5 { right: 11.6vw; top: 31vh; width: .8vw; --s: 9; --r: 45deg; }
+.ch4 .d6 { right: 5.4vw; bottom: 13vh; width: 13vw; --s: 2; }
+
+/* the morning at the end of the page: white light, then the mountains of the first chapter */
 .ch4-light { position: absolute; inset: 0; background: #fff; opacity: var(--light, 0); }
-.ch4-light::after { content: ""; position: absolute; left: 50%; bottom: -34%; width: max(108vw, 80lvh); aspect-ratio: 4 / 3; transform: translateX(-50%); background: url(../assets/img/portrait/mountains.webp) center / cover; opacity: calc(var(--light, 0) * var(--light, 0) * .8); -webkit-mask: linear-gradient(transparent 22%, #000 60%); mask: linear-gradient(transparent 22%, #000 60%); }
-@media (max-aspect-ratio: 1/1) { .ch4-light::after { bottom: -8%; } }
+.ch4-light::after { content: ""; position: absolute; left: 50%; bottom: 0; width: max(104vw, 100lvh); aspect-ratio: 2080 / 1472; transform: translate(-50%, 2%); background: url(../assets/img/portrait/mountains.webp) center / cover; opacity: calc(var(--light, 0) * var(--light, 0) * .9);
+  --mist: linear-gradient(transparent 48%, rgb(0 0 0 / .05) 55%, rgb(0 0 0 / .2) 62%, rgb(0 0 0 / .5) 70%, #000 82%); -webkit-mask: var(--mist); mask: var(--mist); }
+
 .ch4 .safe { display: flex; flex-direction: column; gap: clamp(26px, 5svh, 56px); padding-top: clamp(40px, 9svh, 100px); }
 .ch4 h2, .ch4-links { font-size: clamp(27px, 3.5vw, 54px); line-height: 1.2; letter-spacing: -.03em; font-weight: 500; }
 .ch4-links { display: grid; gap: .5em; }
 .ch4-links li { max-width: 24em; text-wrap: pretty; }
 .ch4-links a { text-decoration-thickness: 2px; text-underline-offset: .14em; transition: text-decoration-color .6s; text-decoration-color: rgb(20 34 45 / .4); }
 .ch4-links a:hover { text-decoration-color: currentColor; }
+
+@media (max-aspect-ratio: 1/1) {
+  .ch4-light::after { width: 150lvh; transform: translate(-61%, 0); }
+  .ch4 .d1 { right: 24px; top: 34px; width: 38px; --s: 4; }
+  .ch4 .d2 { right: 84px; top: 28px; width: 13px; --s: 8; }
+  .ch4 .d3 { right: 20px; top: 104px; width: 9px; --s: 12; }
+  .ch4 .d6 { right: 22px; bottom: calc(var(--dock) + 11vh); width: 84px; --s: 4; }
+  .ch4 :is(.d4, .d5) { display: none; }
+}
+@media (max-height: 520px) and (orientation: landscape) { .ch4 .d6 { display: none; } }
+@media (prefers-reduced-motion: reduce) { .is-calm .doodle { animation: none; opacity: .7; } }

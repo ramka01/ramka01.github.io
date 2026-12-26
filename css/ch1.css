@@ -1,15 +1,22 @@
 .ch1 .stage { background: #fff; color: #0d1626; }
-.portrait { --fig: min(66lvh, 116vw); position: absolute; inset: 0; overflow: hidden; }
-html:not(.js) .portrait { position: relative; height: 100vh; }
-.portrait-back { position: absolute; left: 50%; bottom: -13%; width: max(108vw, 104lvh); height: auto; max-width: none; transform: translateX(-50%); }
-.portrait-title {
-  position: absolute; left: 50%; top: calc(100lvh - var(--fig) - .56em); transform: translateX(-50%); white-space: nowrap;
-  font-weight: 900; font-size: min(24vw, 46lvh); line-height: 1.1; letter-spacing: -.05em; color: #1746d1;
+.portrait {
+  /* --u is one pixel of the original photo on screen; both layers are placed with it, so they line up */
+  --u: min(74lvh / 532, 88vw / 340); --wide: max(1300 * var(--u), 104vw); --tuck: .64em;
+  position: absolute; inset: 0; overflow: hidden;
+  background: linear-gradient(#3f79c4, #4b91e9 38%, #78c1ff 57%, #c3d5de 68%, #fff 92%);
 }
-.portrait-front { position: absolute; left: 50%; bottom: 0; height: var(--fig); width: auto; max-width: none; transform: translateX(-50%); }
+html:not(.js) .portrait { position: relative; height: 100vh; }
+.portrait-back { position: absolute; left: calc(50% - var(--wide) * .5015); bottom: calc(-14 * var(--u)); width: var(--wide); height: auto; max-width: none; }
+.portrait-title {
+  position: absolute; left: 50%; top: calc(100lvh - 518 * var(--u) - var(--tuck)); transform: translateX(-50%); white-space: nowrap;
+  font-weight: 900; font-size: min(24vw, 46lvh); line-height: 1.1; letter-spacing: -.05em; color: #f5faff;
+}
+.portrait-front { position: absolute; left: calc(50% - 176 * var(--u)); bottom: calc(-14 * var(--u)); width: calc(378 * var(--u)); height: auto; max-width: none; }
+.portrait::after { content: ""; position: absolute; inset: auto 0 0; height: 22%; background: linear-gradient(rgb(255 255 255 / 0), #fff 88%); } /* the shader draws its own */
 .portrait-gl { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 .is-gl .portrait-gl { opacity: 1; }
 .is-gl > :not(canvas) { opacity: 0; }
+.is-gl::after { display: none; }
 
 .ch1-words { pointer-events: none; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 14px; opacity: calc(1 - var(--p, 0) * 2.2); }
 .ch1-words p { font-weight: 700; font-size: clamp(21px, 2vw, 30px); line-height: 1.22; letter-spacing: -.02em; }
@@ -17,7 +24,7 @@ html:not(.js) .portrait { position: relative; height: 100vh; }
 .ch1-tilt[hidden] { display: none; }
 .is-lens { cursor: pointer; }
 @media (max-aspect-ratio: 1/1) {
-  .ch1-words { justify-content: flex-start; }
-  .portrait-back { bottom: -4%; }
+  .portrait { --tuck: .75em; }
+  .ch1-words { justify-content: flex-start; color: #fff; }
 }
 @media (min-width: 900px) { .js .ch1-words { padding-bottom: calc(var(--safe-b) + 24px); } }

@@ -4,6 +4,7 @@ export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const still = matchMedia('(prefers-reduced-motion: reduce)');
 export const tall = matchMedia('(max-aspect-ratio: 4/5)');
+export const HORIZON = .36; // where the water begins in the last chapter, from the bottom
 
 export function el(tag, props = {}, ...kids) {
   const n = Object.assign(document.createElement(tag), props);

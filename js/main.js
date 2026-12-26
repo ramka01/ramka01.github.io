@@ -18,14 +18,14 @@ const sections = $$('.chapter');
 const acts = [ch1, ch2, ch3, ch4].map((make, i) => make(sections[i], tools));
 
 let settle = 0;
-function onChapter({ to, kind, hold, fast }) {
+function onChapter({ to, fast }) {
   player.chapter(to);
   $('meta[name=theme-color]').content = chapters[to].bar;
   document.documentElement.style.backgroundColor = chapters[to].bar;
+  // rushing past chapters should not start every track on the way
   clearTimeout(settle);
-  // rushing past chapters should not fire every track on the way
-  if (fast) settle = setTimeout(() => sound.go(to, 'soft'), 350);
-  else sound.go(to, kind === 'none' ? 'soft' : kind, hold);
+  if (fast) settle = setTimeout(() => sound.go(to), 350);
+  else sound.go(to);
 }
 
 director = new Director(acts, onChapter);
