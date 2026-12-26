@@ -9,7 +9,7 @@
   --dock: calc(var(--safe-b) + 92px); /* room the player takes at the bottom */
   font-family: Onest, system-ui, sans-serif;
   -webkit-text-size-adjust: 100%;
-  background: #3f79c4; /* the sky, before the first picture arrives */
+  background: #adb4b3; /* the sky, before the first picture arrives */
 }
 *, *::before, *::after { box-sizing: border-box; }
 body, h1, h2, p, ul, ol { margin: 0; padding: 0; }

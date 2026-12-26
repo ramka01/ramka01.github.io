@@ -1,11 +1,11 @@
 import { $, clamp } from '../util.js';
-import { portrait } from '../portrait.js';
+import { hero } from '../hero.js';
 
 export function ch1(section, { sound, player }) {
   const stage = $('.stage', section), tilt = $('.ch1-tilt', section);
   let scene = null, on = false, base = null;
 
-  portrait($('.portrait', section)).then(s => { scene = s; if (s && on) s.start(); if (sound.state !== 'locked') s?.land(player.rect); });
+  hero($('.hero', section)).then(s => { scene = s; if (s && on) s.start(); if (sound.state !== 'locked') s?.land(player.rect); });
 
   stage.addEventListener('pointermove', e => {
     if (e.pointerType === 'mouse') { scene?.pointer(e.clientX, e.clientY); stage.classList.toggle('is-lens', !!scene && sound.state === 'locked'); }

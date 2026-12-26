@@ -12,7 +12,7 @@ export const tracks = [
 ];
 
 export const chapters = [
-  { id: 'gory', name: 'Горы', bar: '#3f79c4' },
+  { id: 'gory', name: 'Горы', bar: '#adb4b3' },
   { id: 'hobbi', name: 'Чем я живу', bar: '#140d2e' },
   { id: 'kadry', name: 'Кадры', bar: '#fdb333' },
   { id: 'final', name: 'Финал', bar: '#90a5b1' },
