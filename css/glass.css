@@ -1,4 +1,4 @@
-/* Liquid Glass: one material for every card, bar, button and sheet on the site.
+/* Liquid Glass: one material for every card, bar and button on the site.
    .glass     the pane: its shadow and the light that falls on it from above
    ::before   the frost. It thins out towards the rim, where js/glass.js bends the picture behind it
    ::after    the hairline, brightest where the light enters and where it leaves */
@@ -13,7 +13,7 @@
     --soft: linear(0, .012 2%, .051 4.2%, .128 7.2%, .494 18.5%, .626 23.1%, .728 27.5%, .817 32.3%, .886 37.5%, .937 43.1%, .975 50%, .998 59.5%, 1.005 78.6%, 1);
   }
 }
-.ch2, .player[data-chapter="2"], .sheet { --ink: #fff; --quiet: rgb(255 255 255 / .84); --pane: rgb(74 56 142 / .36); --top: rgb(255 255 255 / .22); --hair: rgb(255 255 255 / .74); --low: rgb(255 255 255 / .20); --shade: 4 0 20; --lift: 1; }
+.ch2, .player[data-chapter="2"] { --ink: #fff; --quiet: rgb(255 255 255 / .84); --pane: rgb(74 56 142 / .36); --top: rgb(255 255 255 / .22); --hair: rgb(255 255 255 / .74); --low: rgb(255 255 255 / .20); --shade: 4 0 20; --lift: 1; }
 .ch3, .player[data-chapter="3"] { --ink: #2b1003; --quiet: rgb(43 16 3 / .74); --pane: rgb(255 243 224 / .54); --top: rgb(255 255 255 / .46); --hair: rgb(255 255 255 / .92); --low: rgb(255 255 255 / .34); --shade: 92 26 0; --lift: 1.08; }
 .player[data-chapter="4"] { --ink: #14222d; --quiet: rgb(20 34 45 / .72); --pane: rgb(236 242 245 / .44); --top: rgb(255 255 255 / .42); --hair: rgb(255 255 255 / .85); --low: rgb(255 255 255 / .28); --shade: 18 36 50; --lift: 1.04; }
 
@@ -38,10 +38,10 @@
 @supports (corner-shape: superellipse(1.5)) {
   .glass { corner-shape: superellipse(1.5); --corner: 2.83; }
   .glass::before, .glass::after { corner-shape: inherit; }
-  .round, .player-glass, .ch1-tilt { corner-shape: round; --corner: 2; }
+  .player-glass, .ch1-tilt { corner-shape: round; --corner: 2; }
 }
 /* with the shader running the rim stays almost clear, so the bent picture shows through it */
-.is-bent :is(.ch2, .ch3) .glass.is-pane::before, .is-bent .player:is([data-chapter="2"], [data-chapter="3"]) .glass::before {
+.is-bent .ch3 .glass.is-pane::before, .is-bent .player:is([data-chapter="2"], [data-chapter="3"]) .glass::before {
   --rim: 18px; --clear: rgb(0 0 0 / .16);
   -webkit-mask: linear-gradient(90deg, var(--clear), #000 var(--rim) calc(100% - var(--rim)), var(--clear)), linear-gradient(var(--clear), #000 var(--rim) calc(100% - var(--rim)), var(--clear)); -webkit-mask-composite: source-in;
   mask: linear-gradient(90deg, var(--clear), #000 var(--rim) calc(100% - var(--rim)), var(--clear)) intersect, linear-gradient(var(--clear), #000 var(--rim) calc(100% - var(--rim)), var(--clear));
@@ -53,21 +53,10 @@
 @media (hover: hover) { .press:hover { scale: 1.02; --lit: .26; } }
 .press:active { scale: .965; --lit: .42; transition-duration: .16s; transition-timing-function: ease-out; }
 
-.round { display: grid; place-items: center; width: 44px; height: 44px; --r: 22px; --frost: 12px; }
 .icon { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-
-/* the sheet everything large opens in */
-.sheet { margin: 0; padding: 0; border: 0; width: 100%; height: 100%; max-width: none; max-height: none; background: none; color: var(--ink); overflow: hidden; touch-action: none; }
-.sheet[open] { display: grid; place-items: center; }
-.sheet::backdrop { background: none; }
-.sheet-veil { position: absolute; inset: 0; background: rgb(10 5 28 / .52); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-.sheet-pane { --r: 40px; --frost: 34px; --pane: rgb(42 28 88 / .50); overflow: hidden; }
-.sheet-body { position: relative; transform-origin: 0 0; max-height: calc(100svh - 28px); overflow: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
-.sheet-ghost { position: absolute; left: 0; top: 0; pointer-events: none; }
-.sheet .round { position: absolute; right: 16px; top: 16px; }
 
 @media (prefers-reduced-transparency: reduce) {
   .glass { --pane: rgb(250 250 252 / .97) !important; --ink: #0d1626 !important; --quiet: #3b4658 !important; color: var(--ink); }
-  :is(.ch2, .player[data-chapter="2"], .sheet) .glass { --pane: rgb(30 20 62 / .97) !important; --ink: #fff !important; --quiet: #cfc8e6 !important; }
+  :is(.ch2, .player[data-chapter="2"]) .glass { --pane: rgb(30 20 62 / .97) !important; --ink: #fff !important; --quiet: #cfc8e6 !important; }
 }
 @media (prefers-reduced-motion: reduce) { .press { transition: none; } }

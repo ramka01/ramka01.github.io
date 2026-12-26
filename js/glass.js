@@ -72,12 +72,3 @@ export function refraction(canvas, picture, panes) {
     stop() { run.stop(); },
   };
 }
-
-/** Light follows the pointer inside a pane. */
-export function lit(node) {
-  node.addEventListener('pointermove', e => {
-    const b = node.getBoundingClientRect();
-    node.style.setProperty('--gx', `${e.clientX - b.left}px`); node.style.setProperty('--gy', `${e.clientY - b.top}px`);
-  });
-  return node;
-}

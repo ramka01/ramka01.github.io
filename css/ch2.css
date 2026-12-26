@@ -2,97 +2,44 @@
 .ch2-screen { position: absolute; inset: 0; background: center / cover no-repeat; overflow: hidden; }
 .ch2-screen video { width: 100%; height: 100%; object-fit: cover; opacity: 0; }
 .ch2-screen.is-rolling video { opacity: 1; }
-/* a soft scrim: darker under the heading and the cards, clear in the middle where the film plays */
-.ch2-screen::after { content: ""; position: absolute; inset: 0; background:
-  radial-gradient(70% 60% at 0 0, rgb(10 4 30 / .62), transparent),
-  linear-gradient(transparent 38%, rgb(10 4 30 / .46) 74%, rgb(10 4 30 / .66)); }
+/* the only thing over the film: a feathered dusk along the edge where the words stand */
+.ch2-screen::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(10 4 30 / .70), rgb(10 4 30 / .56) 13%, rgb(10 4 30 / .26) 27%, rgb(10 4 30 / .07) 38%, transparent 46%); }
+.ch2-air { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
-.ch2 .safe { --pad: max(var(--side), (100vw - 1760px) / 2); } /* the cards do not drift apart on very wide screens */
-.ch2-head { position: relative; }
-.ch2 h2 { font-size: clamp(34px, 4.9vw, 84px); font-weight: 700; line-height: 1.02; letter-spacing: -.045em; }
-.ch2-head p { margin-top: .75em; font-size: clamp(16px, 1.35vw, 21px); font-weight: 450; color: rgb(255 255 255 / .78); }
-
-/* the widgets: a photo, a video and small tiles in one grid, so nothing can overlap */
-.js .ch2-grid {
-  --gap: clamp(9px, 1.25vw, 18px); --h: clamp(150px, 44svh, 440px); --edge: clamp(14px, 1.5vw, 22px); --in: 9px; --strip: clamp(48px, 15%, 64px);
-  position: absolute; inset: auto var(--pad) calc(var(--dock) + 14px); height: var(--h); display: grid; gap: var(--gap);
-  grid: repeat(2, minmax(0, 1fr)) / auto-flow minmax(0, 1fr); grid-template-columns: calc(var(--h) * .66) minmax(0, 1fr) minmax(0, 1fr) min(var(--h) * 1.44, 39vw);
-  translate: 0 calc(var(--p, 0) * -22px);
+.ch2 .safe { --pad: max(var(--side), (100vw - 1760px) / 2); }
+.about { position: absolute; left: var(--pad); bottom: max(var(--dock) + 14px, 19svh); width: max-content; max-width: calc(100% - 2 * var(--pad)); }
+.about p { font-size: clamp(20px, 1.75vw, 30px); font-weight: 350; line-height: 1.52; letter-spacing: -.012em; text-shadow: 0 0 22px rgb(10 4 30 / .5); }
+.social { display: flex; gap: 14px; margin-top: clamp(18px, 1.7vw, 26px); }
+.social a {
+  --r: 16px; --frost: 12px; --sat: 1.5; --pane: rgb(134 88 232 / .34); --top: rgb(226 208 255 / .20); --hair: rgb(221 202 255 / .78); --low: rgb(206 182 255 / .34);
+  display: grid; place-items: center; width: 46px; height: 46px; color: #fff; transition: scale .5s var(--spring), box-shadow .4s;
 }
-.ch2-grid li { position: relative; min-width: 0; container-type: size; }
-.ch2-grid :is(.is-photo, .is-video) { grid-row: 1 / 3; }
-.ch2-grid .is-video { grid-column: 4; }
-.is-held { z-index: 2; }
-
-.card { position: absolute; inset: 0; width: 100%; height: 100%; text-align: left; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.is-held .card { cursor: grabbing; }
-.card:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: var(--r); }
-.card-words { display: block; line-height: 1.25; }
-.card-words b { display: block; font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
-.card-words small { display: block; font-size: 14px; font-weight: 450; color: var(--quiet); }
-.card-pic { position: relative; display: block; overflow: hidden; background: rgb(255 255 255 / .08); }
-.card-pic :is(img, video) { width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
-
-.card-tile { display: flex; flex-direction: column; justify-content: space-between; padding: clamp(12px, 10cqh, 20px) var(--edge) clamp(11px, 8.5cqh, 16px); }
-.card-tile .icon { width: clamp(24px, 17cqh, 32px); height: auto; aspect-ratio: 1; }
-.card-tile .icon, .sheet-tile .icon { stroke-width: 1.5px; } .icon * { vector-effect: non-scaling-stroke; }
-
-/* pictures sit inside the glass with a concentric corner */
-.card:is(.card-photo, .card-video) { display: flex; flex-direction: column; padding: 9px 9px 0; }
-.card:is(.card-photo, .card-video) .card-pic { flex: 1; min-height: 0; width: 100%; border-radius: calc(var(--r) - 9px); corner-shape: inherit; }
-.card:is(.card-photo, .card-video) .card-words { padding: 11px calc(var(--edge) - 9px) 16px; }
-.card-photo img { object-position: 50% 22%; }
-.card-video video { position: absolute; inset: 0; opacity: 0; }
-.is-live video { opacity: 1; }
-
-/* the triangle is optically centred: its weight sits left of its box */
-.play { position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; display: grid; place-items: center; --r: 32px; --frost: 10px; --pane: rgb(255 255 255 / .20); corner-shape: round; transition: scale .5s var(--spring), opacity .25s; }
-.play .icon { width: 26px; height: 26px; translate: 1px 0; fill: currentColor; stroke: none; }
-.card:hover .play { scale: 1.08; }
-.is-live .play { opacity: 0; }
-
-/* opened */
-.sheet .card-words b { font-size: clamp(24px, 6vw, 30px); letter-spacing: -.035em; }
-.sheet .card-words small { margin-top: 8px; font-size: clamp(17px, 4.6vw, 20px); line-height: 1.38; color: rgb(255 255 255 / .86); text-wrap: pretty; }
-.sheet-tile .sheet-body { width: min(400px, 100vw - 40px); padding: 26px; }
-.sheet-tile .sheet-body .icon { width: 44px; height: 44px; margin-bottom: clamp(48px, 12svh, 96px); }
-.sheet-photo .sheet-body { width: min(400px, 100vw - 40px, (100svh - 190px) * .74); padding: 10px; }
-.sheet-photo .sheet-body .card-pic { aspect-ratio: 682 / 900; border-radius: 30px; }
-.sheet-photo .sheet-body .card-words { padding: 16px 14px 18px; }
-.sheet-video .sheet-body { padding: 10px; }
-.sheet-video .sheet-body b { display: block; padding: 11px 60px 19px 14px; font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
-.sheet-video .sheet-body video { width: min(1120px, 100vw - 40px, (100svh - 120px) * 1.778); max-height: calc(100svh - 120px); aspect-ratio: 16 / 9; border-radius: 30px; background: #000; }
-.sheet-video .round { top: 14px; right: 14px; }
-
-html:not(.js) :is(.ch2-grid, .ch2-head p) { display: none; }
-
-@media (max-aspect-ratio: 1/1) { /* a phone: two columns, the photo tall, the video wide */
-  .js .ch2 .safe { display: flex; flex-direction: column; gap: clamp(14px, 2.6svh, 26px); }
-  .js .ch2-grid { position: relative; inset: auto; flex: 1; min-height: 0; max-height: 680px; height: auto; grid: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.12fr) / repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
-  .ch2-grid .is-photo { grid-area: 1 / 1 / 3 / 2; }
-  .ch2-grid .is-video { grid-area: 3 / 1 / 4 / 3; }
-  .ch2-screen::after { background: linear-gradient(rgb(10 4 30 / .60), rgb(10 4 30 / .14) 26%, rgb(10 4 30 / .30) 60%, rgb(10 4 30 / .62)); }
-  .js .ch2-grid { --edge: 15px; }
-  .card { --r: 28px; }
-  .card-words b { font-size: 17px; }
-  .card-words small { font-size: 13px; }
-  .card.card-photo .card-words { padding: 8px 6px 12px; }
-  .card.card-video { flex-direction: row; align-items: center; padding: 8px; gap: 14px; }
-  .card.card-video .card-pic { flex: none; width: auto; height: 100%; aspect-ratio: 16 / 9; max-width: 62%; }
-  .card.card-video .card-words { padding: 0 8px 0 0; }
-  .play { width: 48px; height: 48px; --r: 24px; } .play .icon { width: 20px; height: 20px; }
+.social .icon { width: 21px; height: 21px; }
+.social a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: var(--r); }
+.social a:active { scale: .95; }
+@media (hover: hover) and (pointer: fine) {
+  .social a:hover { scale: 1.07; box-shadow: 0 0 26px 2px rgb(158 108 255 / .50), 0 8px 24px -10px rgb(4 0 20 / .5), inset 0 0 14px rgb(236 222 255 / .22); }
 }
-@media (max-height: 520px) and (orientation: landscape) { /* a phone on its side: one line of heading, the rest is for the cards */
-  .ch2 h2 { font-size: 28px; } .ch2 h2 br, .ch2-head p { display: none; }
-  .js .ch2-grid { --edge: 14px; --h: calc(100svh - var(--rim) - 28px - 16px - var(--dock) - 4px); bottom: calc(var(--dock) + 4px); grid-template-columns: minmax(0, .8fr) repeat(2, minmax(0, 1fr)) minmax(0, 1.75fr); translate: none; }
-  .card { --r: 24px; }
-  .card-words b { font-size: 16px; } .card-words small { font-size: 13px; }
-  .card-tile .icon { width: 24px; }
-  .card:is(.card-photo, .card-video) { padding: 7px 7px 0; }
-  .card:is(.card-photo, .card-video) .card-words { padding: 7px 7px 10px; }
-  .play { width: 48px; height: 48px; --r: 24px; } .play .icon { width: 20px; height: 20px; }
-  @container (max-width: 150px) { .card-words small { display: none; } }
-  .sheet-photo .sheet-body { display: flex; align-items: center; gap: 22px; width: min(620px, 100vw - 2 * var(--side)); }
-  .sheet-photo .sheet-body .card-pic { flex: none; height: calc(100svh - 64px); }
-  .sheet-photo .sheet-body .card-words { padding: 0 52px 0 0; }
+
+/* the cursor of this chapter. It lies above the player too and exists only while js/cursor.js runs */
+.has-cursor, .has-cursor * { cursor: none !important; }
+.cursor { position: fixed; z-index: 60; left: 0; top: 0; pointer-events: none; visibility: hidden; }
+.has-cursor .cursor { visibility: visible; }
+.cursor i { position: absolute; border-radius: 50%; will-change: transform; }
+.cursor i::before { content: ""; position: absolute; inset: 0; border-radius: inherit; transition: scale .5s var(--soft), opacity .3s, background-color .3s; }
+.cursor-ring { width: 56px; height: 56px; margin: -28px; }
+.cursor-ring::before { border: 1px solid rgb(236 226 255 / .72); scale: .57; }
+.cursor-dot { width: 5px; height: 5px; margin: -2.5px; }
+.cursor-dot::before { background: #fff; box-shadow: 0 0 5px rgb(20 6 50 / .6); }
+.cursor.is-over .cursor-ring::before { scale: .99; background: rgb(196 162 255 / .10); }
+.cursor.is-over .cursor-dot::before { scale: .6; }
+.cursor.is-down .cursor-ring::before { scale: .46; }
+.cursor.is-away i::before { opacity: 0; }
+
+@media (max-aspect-ratio: 1/1) { /* a phone: the words stand at the bottom left, the dusk rises from there */
+  .about { bottom: calc(var(--dock) + 14px); }
+  .ch2-screen::after { background: linear-gradient(0deg, rgb(10 4 30 / .72), rgb(10 4 30 / .60) 22%, rgb(10 4 30 / .30) 38%, rgb(10 4 30 / .08) 50%, transparent 58%); }
 }
+@media (max-height: 520px) and (orientation: landscape) { .about { bottom: calc(var(--dock) + 4px); } }
+@media (prefers-reduced-motion: reduce) { .social a { transition: none; } }
+html:not(.js) .ch2 { display: none; }

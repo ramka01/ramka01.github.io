@@ -1,4 +1,4 @@
-// Весь контент сайта живёт здесь: треки, хобби, кадры, ссылки.
+// Весь контент сайта живёт здесь: треки, строки о себе, кадры, ссылки.
 // Меняй тексты в кавычках, остальной код трогать не нужно.
 
 const listen = q => 'https://music.youtube.com/search?q=' + encodeURIComponent(q);
@@ -21,20 +21,17 @@ export const chapters = [
 // Фон второй главы. Рядом с каждым видео лежит постер с тем же именем и расширением .jpg.
 export const video = { wide: 'assets/video/arcane-bg.mp4', tall: 'assets/video/arcane-bg-tall.mp4' };
 
-// Карточки второй главы. Порядок в списке = порядок на экране, сетка раскладывает их сама.
-// kind: photo  карточка с фотографией, img: путь к файлу WebP
-//       video  карточка с монтажом, video: путь к MP4 (рядом постер .jpg). Открывается крупно и со звуком
-//       tile   карточка со значком, icon: имя из js/icons.js (mountain, music, hourglass, code, camera, game, book, bike, heart)
-// note: короткая строка на карточке, story: текст, когда карточка открыта
-export const hobbies = [
-  { kind: 'photo', title: 'Кот', note: 'В маске Иноскэ', img: 'assets/img/hobbies/cat.webp', story: 'Маска Иноскэ, две катаны и очень серьёзный взгляд.' },
-  { kind: 'tile', title: 'Горы', note: '3450 метров', icon: 'mountain', story: 'Пик Чимбулачка, 3450 метров. Доказательство в первой главе.' },
-  { kind: 'tile', title: 'Музыка', note: 'Stromae, Frank, Mac', icon: 'music', story: 'Stromae и Pomme, Frank Ocean, Mac Miller. Они и ведут этот сайт от главы к главе.' },
-  { kind: 'video', title: 'Мои эдиты', note: 'Открываются со звуком', video: 'assets/video/edit-card.mp4' },
-  { kind: 'tile', title: 'Аркейн', note: 'Экко и Паудер', icon: 'hourglass', story: 'Экко и Паудер танцуют по кругу, пока открыта эта глава.' },
-  { kind: 'tile', title: 'Код', note: 'Без библиотек', icon: 'code', story: 'Этот сайт собран без библиотек: HTML, CSS и JavaScript. Код открыт на GitHub.' },
-  // Ещё одна карточка: скопируй строку и убери // в начале
-  // { kind: 'tile', title: 'Новое хобби', note: 'Коротко', icon: 'heart', story: 'Пара предложений о нём.' },
+// Вторая глава: строки о себе и две ссылки под ними. Строк может быть больше или меньше, порядок тот же, что на экране.
+export const about = [
+  '18',
+  '1 курс IITU',
+  'programming engineer',
+  'like my carrrr',
+];
+// icon: имя из js/icons.js
+export const social = [
+  { name: 'TikTok', icon: 'tiktok', href: 'https://www.tiktok.com/@r.nurmh' },
+  { name: 'Instagram', icon: 'instagram', href: 'https://www.instagram.com/rnurmh' },
 ];
 
 // Картина за третьей главой: для широких экранов и для телефонов.

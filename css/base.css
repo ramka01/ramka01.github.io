@@ -31,7 +31,7 @@ h1, h2 { text-wrap: balance; }
 .js .stage.is-on { visibility: visible; z-index: 2; }
 .js .safe { position: absolute; inset: 0 0 auto; height: 100vh; height: 100svh; }
 .js .ch1 { height: 190vh; height: 190lvh; }
-.js .ch2 { height: 260vh; height: 260lvh; }
+.js .ch2 { height: 210vh; height: 210lvh; }
 .js .ch3 { height: 560vh; height: 560lvh; }
 .js .ch4 { height: 230vh; height: 230lvh; }
 
