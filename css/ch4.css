@@ -1,0 +1,11 @@
+.ch4 .stage { background: linear-gradient(#90a5b1, #dbd5cc 63%, #5b7180 64%, #34495a); color: #14222d; }
+.ch4-water { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ch4-light { position: absolute; inset: 0; background: #fff; opacity: var(--light, 0); }
+.ch4-light::after { content: ""; position: absolute; left: 50%; bottom: -34%; width: max(108vw, 80lvh); aspect-ratio: 4 / 3; transform: translateX(-50%); background: url(../assets/img/portrait/mountains.webp) center / cover; opacity: calc(var(--light, 0) * var(--light, 0) * .8); -webkit-mask: linear-gradient(transparent 22%, #000 60%); mask: linear-gradient(transparent 22%, #000 60%); }
+@media (max-aspect-ratio: 1/1) { .ch4-light::after { bottom: -8%; } }
+.ch4 .safe { display: flex; flex-direction: column; gap: clamp(26px, 5svh, 56px); padding-top: clamp(40px, 9svh, 100px); }
+.ch4 h2, .ch4-links { font-size: clamp(27px, 3.5vw, 54px); line-height: 1.2; letter-spacing: -.03em; font-weight: 500; }
+.ch4-links { display: grid; gap: .5em; }
+.ch4-links li { max-width: 24em; text-wrap: pretty; }
+.ch4-links a { text-decoration-thickness: 2px; text-underline-offset: .14em; transition: text-decoration-color .6s; text-decoration-color: rgb(20 34 45 / .4); }
+.ch4-links a:hover { text-decoration-color: currentColor; }

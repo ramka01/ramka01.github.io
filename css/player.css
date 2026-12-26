@@ -1,0 +1,56 @@
+.player {
+  --ink: #0d1626; --tint: rgb(255 255 255 / .46); --rim: rgb(255 255 255 / .95); --low: rgb(20 40 80 / .20);
+  position: fixed; z-index: 50; inset: auto 0 calc(var(--safe-b) + 18px); display: none; justify-content: center; pointer-events: none; color: var(--ink);
+}
+.js .player { display: flex; }
+.player[data-chapter="2"] { --ink: #fff; --tint: rgb(28 16 62 / .50); --rim: rgb(255 170 215 / .80); --low: rgb(30 220 205 / .50); }
+.player[data-chapter="3"] { --ink: #1b0c02; --tint: rgb(255 190 140 / .46); --rim: rgb(255 244 230 / .90); --low: rgb(120 30 0 / .30); }
+body:has(.is-night.is-on) .player[data-chapter="3"] { --ink: #fff; --tint: rgb(60 84 190 / .40); --rim: rgb(200 215 255 / .75); --low: rgb(4 10 50 / .50); }
+.player[data-chapter="4"] { --ink: #14222d; --tint: rgb(232 238 240 / .44); --rim: rgb(255 255 255 / .80); --low: rgb(30 50 66 / .30); }
+
+.player-glass {
+  position: relative; pointer-events: auto; display: flex; align-items: center; height: 60px; border-radius: 30px; max-width: calc(100vw - 28px);
+  background: var(--tint);
+  -webkit-backdrop-filter: blur(14px) saturate(1.9) brightness(1.05); backdrop-filter: blur(14px) saturate(1.9) brightness(1.05);
+  box-shadow: 0 10px 30px rgb(8 14 34 / .18), 0 2px 6px rgb(8 14 34 / .10);
+  transition: background-color .5s, color .5s;
+}
+/* the bright edge: light from the upper left, a weaker return on the lower right */
+.player-glass::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: linear-gradient(135deg, var(--rim), rgb(255 255 255 / .12) 34%, var(--low) 62%, var(--rim));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.player-glass::after {
+  content: ""; position: absolute; inset: 2px; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 7px 10px -7px var(--rim), inset 0 -9px 12px -9px var(--low), inset 9px 0 12px -10px rgb(255 255 255 / .5);
+}
+.player-toggle { flex: none; height: 60px; min-width: 60px; padding: 0 18px; border-radius: 30px; display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; white-space: nowrap; transition: transform .16s ease-out; }
+.player-toggle:active { transform: scale(.95); }
+.player-toggle svg { width: 24px; height: 24px; fill: currentColor; }
+.player-toggle:focus-visible { outline-offset: -5px; border-radius: 26px; }
+.i-pause, .player[data-state="playing"] .i-play { display: none; }
+.player[data-state="playing"] .i-pause { display: block; }
+.player:not([data-state="locked"]) .player-invite { display: none; }
+.player:not([data-state="locked"]) .player-toggle { padding-right: 12px; min-width: 54px; }
+
+.player-track { display: grid; width: 184px; line-height: 1.25; font-size: 13px; }
+.player[data-state="locked"] .player-track { display: none; }
+.player-title, .player-note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player-note { font-weight: 700; font-size: 15px; }
+.player-note a { text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.player-note a:hover { text-decoration-color: currentColor; }
+.player-note a:focus-visible { outline-offset: -2px; }
+
+.player-chapters { display: flex; padding: 0 14px 0 6px; }
+.player-chapters button { width: 28px; height: 44px; display: grid; place-items: center; }
+.player-chapters span { width: 9px; height: 9px; border-radius: 9px; background: currentColor; opacity: .38; transition: height .25s ease-out, opacity .25s; }
+.player-chapters button:hover span { opacity: .75; }
+.player-chapters [aria-current] span { height: 24px; opacity: 1; }
+.player-chapters button:focus-visible { outline-offset: -4px; }
+@media (max-width: 430px) {
+  .player-track { width: 150px; }
+  .player-chapters { padding-right: 10px; padding-left: 0; }
+}
+@media (prefers-reduced-transparency: reduce) { .player { --tint: rgb(255 255 255 / .94) !important; --ink: #0d1626 !important; } }

@@ -1,0 +1,23 @@
+.ch1 .stage { background: #fff; color: #0d1626; }
+.portrait { --fig: min(66lvh, 116vw); position: absolute; inset: 0; overflow: hidden; }
+html:not(.js) .portrait { position: relative; height: 100vh; }
+.portrait-back { position: absolute; left: 50%; bottom: -13%; width: max(108vw, 104lvh); height: auto; max-width: none; transform: translateX(-50%); }
+.portrait-title {
+  position: absolute; left: 50%; top: calc(100lvh - var(--fig) - .56em); transform: translateX(-50%); white-space: nowrap;
+  font-weight: 900; font-size: min(24vw, 46lvh); line-height: 1.1; letter-spacing: -.05em; color: #1746d1;
+}
+.portrait-front { position: absolute; left: 50%; bottom: 0; height: var(--fig); width: auto; max-width: none; transform: translateX(-50%); }
+.portrait-gl { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.is-gl .portrait-gl { opacity: 1; }
+.is-gl > :not(canvas) { opacity: 0; }
+
+.ch1-words { pointer-events: none; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 14px; opacity: calc(1 - var(--p, 0) * 2.2); }
+.ch1-words p { font-weight: 700; font-size: clamp(21px, 2vw, 30px); line-height: 1.22; letter-spacing: -.02em; }
+.ch1-tilt { pointer-events: auto; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.ch1-tilt[hidden] { display: none; }
+.is-lens { cursor: pointer; }
+@media (max-aspect-ratio: 1/1) {
+  .ch1-words { justify-content: flex-start; }
+  .portrait-back { bottom: -4%; }
+}
+@media (min-width: 900px) { .js .ch1-words { padding-bottom: calc(var(--safe-b) + 24px); } }

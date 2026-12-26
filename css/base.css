@@ -1,0 +1,49 @@
+@font-face { font-family: Onest; src: url(../assets/fonts/onest-cyrillic-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: Onest; src: url(../assets/fonts/onest-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: Underdog; src: url(../assets/fonts/underdog-cyrillic-400-normal.woff2) format("woff2"); font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: Underdog; src: url(../assets/fonts/underdog-latin-400-normal.woff2) format("woff2"); font-display: swap; unicode-range: U+0000-00FF, U+2000-206F; }
+
+:root {
+  --pad: clamp(20px, 3.4vw, 52px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --dock: calc(var(--safe-b) + 92px); /* room the player takes at the bottom */
+  font-family: Onest, system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  background: #fff;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+body { overflow-x: clip; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+img, video, canvas { display: block; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; }
+h1, h2 { text-wrap: balance; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.chapter { position: relative; }
+.stage { position: relative; min-height: 100vh; overflow: hidden; }
+.safe { position: relative; padding: var(--pad) var(--pad) var(--dock); }
+
+/* With JavaScript each section is only scroll distance; its stage is fixed to the screen. */
+.js .stage { position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; min-height: 0; visibility: hidden; }
+.js .stage.is-on { visibility: visible; z-index: 2; }
+.js .safe { position: absolute; inset: 0 0 auto; height: 100vh; height: 100svh; }
+.js .ch1 { height: 190vh; height: 190lvh; }
+.js .ch2 { height: 360vh; height: 360lvh; }
+.js .ch3 { height: 460vh; height: 460lvh; }
+.js .ch4 { height: 230vh; height: 230lvh; }
+
+.smear { position: fixed; inset: 0 0 auto; height: 100lvh; z-index: 2; background: linear-gradient(100deg, #18c7bd 0 30%, #f0327f 30% 72%, #ffc64b 72%); }
+.smear.is-back { background: linear-gradient(100deg, #1746d1 0 40%, #cfe0f2 40%); }
+
+.scribble svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.scribble path { fill: none; stroke: currentColor; stroke-width: 3.5px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: 0; animation: boil .5s steps(1) infinite; }
+.scribble path:nth-child(2) { animation-delay: -.166s; }
+.scribble path:nth-child(3) { animation-delay: -.333s; }
+@keyframes boil { 0% { opacity: 1; } 33.3% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .scribble path { animation: none; }
+  .scribble path:first-child { opacity: 1; }
+}
